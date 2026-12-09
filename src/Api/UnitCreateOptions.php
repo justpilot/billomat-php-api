@@ -26,9 +26,8 @@ final readonly class UnitCreateOptions implements WriteOptions
         /**
          * Einheitencode nach UN/ECE Recommendation 20 für E-Rechnungen, z. B. "C62" (Stück) oder "HUR" (Stunde).
          *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
-         *
          * Billomat-Feld: unece_code
+         * Typ: ALNUM (max. 10)
          */
         public ?string $uneceCode = null,
     ) {

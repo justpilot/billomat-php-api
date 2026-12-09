@@ -38,11 +38,7 @@ final readonly class Unit
         public int $id,
         /** Bezeichnung der Einheit. */
         public string $name,
-        /**
-         * Einheitencode nach UN/ECE Recommendation 20 für E-Rechnungen, z. B. "C62" (Stück) oder "HUR" (Stunde).
-         *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
-         */
+        /** Einheitencode nach UN/ECE Recommendation 20 für E-Rechnungen, z. B. "C62" (Stück) oder "HUR" (Stunde). */
         public ?string $uneceCode = null,
         /** Erstellungszeitpunkt der Einheit. */
         public ?DateTimeImmutable $created = null,

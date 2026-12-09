@@ -176,7 +176,16 @@ return [
         'revenue_net' => ['type' => 'float', 'readOnly' => true, 'doc' => 'Netto-Umsatz (read-only Auswertungsfeld).'],
         'updated' => ['type' => 'datetime', 'readOnly' => true, 'doc' => 'Zeitpunkt der letzten Änderung.'],
         'customfield' => ['type' => 'string', 'readOnly' => true, 'doc' => 'Freies Zusatzfeld (siehe Custom-Meta-Attribute).'],
-        'facturx_identifier' => ['type' => 'string', 'readOnly' => true, 'doc' => 'Kennung für E-Rechnungen (ZUGFeRD/Factur-X).', 'details' => ['Von Billomat geliefert, aber nicht dokumentiert.']],
+        'facturx_identifier' => [
+            'type' => 'string',
+            'writable' => true,
+            'doc' => 'Leitweg-ID des Kunden für E-Rechnungen (BT-10 Buyer reference).',
+            'details' => [
+                'Pflicht bei Rechnungen an öffentliche Auftraggeber (XRechnung); ohne sie sendet Billomat die Kundennummer.',
+                'In der Oberfläche: Kundendaten › Leitweg-ID. Von Billomat geliefert und angenommen, aber nicht dokumentiert',
+                '(Sandbox, Dezember 2026: landet in der E-Rechnung als BuyerReference).',
+            ],
+        ],
         'seller_identifier' => ['type' => 'string', 'readOnly' => true, 'doc' => 'Verkäufer-Kennung für E-Rechnungen (ZUGFeRD/Factur-X).', 'details' => ['Von Billomat geliefert, aber nicht dokumentiert.']],
         'dig_exclude' => ['type' => 'bool', 'readOnly' => true, 'doc' => 'Von Billomat geliefert, aber nicht dokumentiert.'],
         'client-property-values' => [

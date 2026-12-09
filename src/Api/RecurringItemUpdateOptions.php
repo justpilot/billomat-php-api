@@ -107,6 +107,18 @@ final readonly class RecurringItemUpdateOptions implements WriteOptions
          * Billomat-Feld: type
          */
         public ItemType|Clear|null $type = null,
+        /**
+         * ID des Steuersatzes (`$billomat->taxes`).
+         *
+         * Übernimmt Name und Rate des Steuersatzes und verknüpft die Position fest mit ihm; Umsatzsteuer-Kategorie
+         * und Befreiungsgrund der E-Rechnung (BT-118/120/121, BT-151) kommen dann aus diesem Steuersatz.
+         * Ein zusätzlich gesendetes tax_rate muss zur Rate des Steuersatzes passen, sonst antwortet Billomat mit 400.
+         * Billomat liefert das Feld nur in API-Version 2 aus, deshalb fehlt es im Read-Model.
+         *
+         * Billomat-Feld: tax_id
+         * Typ: INT
+         */
+        public int|Clear|null $taxId = null,
     ) {
     }
 
@@ -182,6 +194,12 @@ final readonly class RecurringItemUpdateOptions implements WriteOptions
         return clone($this, ['type' => $type]);
     }
 
+    /** Kopie mit geändertem `taxId`. */
+    public function withTaxId(int|Clear|null $taxId): self
+    {
+        return clone($this, ['taxId' => $taxId]);
+    }
+
     /**
      * Serialisiert die Options in ein Billomat-Payload-Array.
      *
@@ -206,6 +224,7 @@ final readonly class RecurringItemUpdateOptions implements WriteOptions
                 'tax_changed_manually' => $this->taxChangedManually,
                 'reduction' => $this->reduction,
                 'position' => $this->position,
+                'tax_id' => $this->taxId,
             ], static fn (mixed $v): bool => null !== $v),
         );
     }

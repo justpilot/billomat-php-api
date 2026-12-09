@@ -18,5 +18,6 @@ return (require __DIR__ . '/shared/items.php')(
     docUrl: 'https://www.billomat.com/api/gutschriften/positionen/',
     extra: [
         'tax_rate_reverse_charge' => ['type' => 'float', 'readOnly' => true, 'doc' => 'Steuerrate bei Reverse-Charge in Prozent.'],
+        'tax_id' => (require __DIR__ . '/shared/tax-id.php')('E-Gutschrift'),
     ],
 );

@@ -16,4 +16,7 @@ return (require __DIR__ . '/shared/items.php')(
     parentField: 'invoice_id',
     specResource: 'rechnungen/positionen',
     docUrl: 'https://www.billomat.com/api/rechnungen/positionen/',
+    extra: [
+        'tax_id' => (require __DIR__ . '/shared/tax-id.php')('E-Rechnung'),
+    ],
 );

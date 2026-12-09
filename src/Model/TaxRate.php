@@ -56,23 +56,11 @@ final readonly class TaxRate
         public float $rate,
         /** Standard-Steuersatz? */
         public bool $isDefault,
-        /**
-         * Umsatzsteuer-Kategorie für E-Rechnungen (Codeliste UNCL5305, z. B. "S", "Z", "E", "AE").
-         *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
-         */
+        /** Umsatzsteuer-Kategorie für E-Rechnungen (Codeliste UNCL5305, z. B. "S", "Z", "E", "AE"). */
         public ?string $vatCategoryCode = null,
-        /**
-         * Code des Befreiungsgrunds für E-Rechnungen (Codeliste VATEX, z. B. "VATEX-EU-132").
-         *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
-         */
+        /** Code des Befreiungsgrunds für E-Rechnungen (Codeliste VATEX, z. B. "VATEX-EU-132"). */
         public ?string $vatExemptionReasonCode = null,
-        /**
-         * Befreiungsgrund als Text für E-Rechnungen.
-         *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
-         */
+        /** Befreiungsgrund als Text für E-Rechnungen. */
         public ?string $vatExemptionReasonText = null,
         /** Erstellungszeitpunkt des Steuersatzes. */
         public ?DateTimeImmutable $created = null,

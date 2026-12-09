@@ -49,7 +49,6 @@ return [
             'type' => 'string',
             'writable' => true,
             'doc' => 'Einheitencode nach UN/ECE Recommendation 20 für E-Rechnungen, z. B. "C62" (Stück) oder "HUR" (Stunde).',
-            'details' => ['Von Billomat geliefert und angenommen, aber nicht dokumentiert.'],
         ],
         'created' => ['type' => 'datetime', 'readOnly' => true, 'doc' => 'Erstellungszeitpunkt der Einheit.'],
         'updated' => ['type' => 'datetime', 'readOnly' => true, 'doc' => 'Zeitpunkt der letzten Änderung.'],

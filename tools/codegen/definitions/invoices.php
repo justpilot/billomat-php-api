@@ -21,7 +21,7 @@ $optionsOrder = static fn (string ...$swap): array => [
 
 return [
     'specResource' => 'rechnungen',
-    'docUrl' => 'https://www.billomat.com/en/api/invoices/',
+    'docUrl' => 'https://www.billomat.com/api/rechnungen/',
 
     'model' => [
         'class' => 'Invoice',

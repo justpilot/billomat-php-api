@@ -11,7 +11,7 @@ namespace Justpilot\Billomat\Api;
  * Auftragsbestätigungen, Gutschriften, Lieferscheine, Briefe und Mahnungen nehmen dieselben
  * Felder an.
  *
- * Doku: https://www.billomat.com/en/api/invoices/ (Abschnitt "Send invoice by post")
+ * Doku: https://www.billomat.com/api/rechnungen/ (Abschnitt "Send invoice by post")
  *
  * Hinweise:
  * - Diese Aktion ist kostenpflichtig (Pixelletter-Versand).

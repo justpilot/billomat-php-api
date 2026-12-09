@@ -21,7 +21,7 @@ use Justpilot\Billomat\Model\Enum\EInvoiceType;
  *   "element_id" => 27400569,
  *   "type"       => "e-invoice",
  *   "filename"   => "Rechnung RE00694.xml",
- *   "url"        => "https://…/e-invoice_27400569.xml?…&X-Amz-Expires=1200&…",
+ *   "url"        => "https://files.example.com/e-invoice_27400569.xml?X-Amz-Expires=1200",
  * ]
  */
 final readonly class EInvoiceDocument

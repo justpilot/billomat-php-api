@@ -12,7 +12,7 @@ namespace Justpilot\Billomat\Api;
  * hinterlegten Defaults (Absender, Betreff, Body, BCC, Dateiname); das Dokument
  * wird automatisch als PDF angehängt.
  *
- * Doku: https://www.billomat.com/en/api/invoices/ (Abschnitt "Send invoice by email")
+ * Doku: https://www.billomat.com/api/rechnungen/ (Abschnitt "Send invoice by email")
  */
 final readonly class EmailOptions implements WriteOptions
 {

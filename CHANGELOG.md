@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-09
+
 ### Added
 - **Delivery addresses:** `$billomat->clients->deliveryAddresses` (`ClientDeliveryAddressesApi`) for Billomat's new `/client-delivery-addresses` endpoint, with the read model `ClientDeliveryAddress` and `ClientDeliveryAddressCreateOptions`/`ClientDeliveryAddressUpdateOptions`. Besides the documented fields it maps `label`, `address_line_2`, `address_line_3` and `is_default`, which Billomat returns and accepts without documenting them. Invoices and recurring invoices refer to an address via `clientDeliveryAddressId`.
 - **Invoices:** the fields Billomat added to its API documentation (November 2026), on `Invoice`, `InvoiceCreateOptions` and `InvoiceUpdateOptions`: `clientDeliveryAddressId`, the service period `supplyDateStart`/`supplyDateEnd`, a bank account per invoice (`bankIban`, `bankSwift`, `bankAccountOwner`, `bankName`) and the e-invoice references `projectReference` and `contractReference`. `facturxReference` can be written now; it was read-only before.

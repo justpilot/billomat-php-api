@@ -144,6 +144,12 @@ $mapping = [
     'eingangsrechnungen/zahlungen' => ['api' => 'PaymentsApi', 'model' => 'IncomingPayment',
         'createOptions' => 'IncomingPaymentCreateOptions', 'docFile' => 'incomings.md'],
 
+    'e-rechnungen' => ['api' => 'EInvoicesApi', 'model' => 'EInvoiceDocument', 'docFile' => 'e-invoices.md',
+        'note' => 'validate()/validateRecurring() liefern nichts (Befunde als ValidationException); xml()/zugferd() einen signierten Download-Link.'],
+    'lieferadressen' => ['api' => 'ClientDeliveryAddressesApi', 'model' => 'ClientDeliveryAddress',
+        'createOptions' => 'ClientDeliveryAddressCreateOptions', 'updateOptions' => 'ClientDeliveryAddressUpdateOptions',
+        'docFile' => 'client-delivery-addresses.md'],
+
     'abo-rechnungen' => ['api' => 'RecurringsApi', 'model' => 'Recurring',
         'createOptions' => 'RecurringCreateOptions', 'updateOptions' => 'RecurringUpdateOptions',
         'docFile' => 'recurrings.md'],
@@ -471,6 +477,7 @@ function filterParentIds(array $fieldNames, string $slug): array
         'zahlungen' => ['invoice_id', 'credit_note_id', 'incoming_id'],
         'empfaenger' => ['recurring_id'],
         'kontakte' => ['client_id'],
+        'lieferadressen' => ['client_id'],
         'attribute' => ['client_id', 'article_id', 'supplier_id', 'incoming_id'],
     ];
 

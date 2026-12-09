@@ -94,7 +94,7 @@ Read and write the `customfield`; see [Custom meta attributes](../concepts/custo
 | `UnitCreateOptions` | `name` (required), `uneceCode` (`?string`) |
 | `UnitUpdateOptions` | `name`, `uneceCode` (`string\|Clear\|null`; `null` = unchanged) |
 
-`unece_code` is the unit code from UN/ECE Recommendation 20 used in e-invoices (e.g. `C62` piece, `HUR` hour). Billomat returns and accepts it without documenting it.
+`unece_code` is the unit code from UN/ECE Recommendation 20 and 21 used in [e-invoices](e-invoices.md) (BT-130, e.g. `C62` piece, `HUR` hour); Billomat checks it against the official list. You only need it for your own units: Billomat maps known names such as hour, day or month automatically and sends every other unit as `C62` (piece). Codes are case-insensitive; unknown codes are rejected.
 
 Both are immutable; change single fields with `withName()`.
 

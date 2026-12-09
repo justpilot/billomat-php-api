@@ -165,6 +165,7 @@ function requests(): array
             unitPrice: Money::of('15.00'),
             title: 'Travel expenses',
             type: ItemType::SERVICE,
+            taxId: 4001,
         )),
         'invoice-payments.create' => static fn (BillomatClient $b): object => $b->invoices->payments->create(2001, new InvoicePaymentCreateOptions(
             amount: Money::of('118.76'),
@@ -302,6 +303,7 @@ const PAGES = [
     'letters' => ['letters.create', 'letters/get', 'letters/list'],
     'reminders' => ['reminders.create', 'reminder-items.create', 'reminders/get', 'reminders/list'],
     'recurrings' => ['recurrings.create', 'recurrings/get', 'recurrings/list'],
+    'e-invoices' => ['e-invoices/get'],
     'incomings' => ['incomings.create', 'incoming-items.create', 'incomings/get', 'incomings/list'],
     'inbox-documents' => ['inbox-documents.create', 'inbox-documents/get', 'inbox-documents/list'],
     'taxes' => ['taxes.create', 'taxes/get', 'taxes/list'],
@@ -390,7 +392,12 @@ function section(array $requestLabels, array $tabs): ?string
         if (!is_file($file) || ('list' === $kind && !hasRows($file))) {
             continue;
         }
-        $label = 'get' === $kind ? ('settings' === $resource ? "GET /{$resource}" : "GET /{$resource}/{id}") : "GET /{$resource}";
+        $label = match (true) {
+            'list' === $kind => "GET /{$resource}",
+            'settings' === $resource => "GET /{$resource}",
+            'e-invoices' === $resource => 'GET /e-invoice/{id}/xml',
+            default => "GET /{$resource}/{id}",
+        };
         $lines[] = "<<< @/../tests/Fixtures/Contract/{$resource}/{$kind}.json [{$label} (response)]";
     }
 

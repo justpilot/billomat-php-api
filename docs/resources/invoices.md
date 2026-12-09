@@ -28,7 +28,7 @@ What this means for the API:
 
 - **`create()`** returns an invoice with status `DRAFT`. Only drafts can be changed with `update()`.
 - **`complete()`** assigns the final `invoice_number`, generates the PDF and moves the invoice to `OPEN`, `OVERDUE` or `PAID` (depending on received payments).
-- **`delete()`** works in any status, also on completed invoices. Use it for drafts; cancel completed invoices with `cancel()` instead (see below).
+- **`delete()`** works in any status, also on completed invoices (unlike the web UI, which only deletes drafts). Use it for drafts; cancel completed invoices with `cancel()` instead (see below).
 - **`cancel()`** marks a completed invoice as `CANCELED` (it does not delete it). `uncancel()` reverts the cancellation.
 
 ## Endpoints
@@ -54,6 +54,8 @@ What this means for the API:
 | `pdf($id, $type?)` | GET | `/invoices/{id}/pdf` |
 | `pdfContent($id, $type?)` | GET | `/invoices/{id}/pdf?format=pdf` |
 | `getCustomField($id)` / `setCustomField($id, $value)` | GET/PUT | `/invoices/{id}/customfield` |
+
+E-invoices (XRechnung/ZUGFeRD) are validated and downloaded through [`$billomat->eInvoices`](e-invoices.md).
 
 Sub-resources with their own pages: [items](invoice-items.md) (`$billomat->invoices->items`), [payments](invoice-payments.md) (`->payments`), [comments](invoice-comments.md) (`->comments`), [tags](invoice-tags.md) (`->tags`). See also [recurring invoices](recurrings.md).
 
@@ -340,6 +342,8 @@ Constructor: `new InvoiceCreateOptions(int $clientId, …)`. `clientId` is requi
 
 Billomat describes the delivery/service date as a period now: `supplyDateStart` and `supplyDateEnd`. According to its documentation `supply_date` and `supply_date_type` are no longer processed, so the SDK marks them `@deprecated`.
 
+For a single date set only `supplyDateStart` (BT-72 in the e-invoice); start and end make a period (BT-73/BT-74). New invoices no longer accept a free-text date, because the e-invoice needs a real date. Without any date the e-invoice carries the invoice date as delivery date.
+
 | Property | Billomat field | Type |
 |---|---|---|
 | `dueDays` | `due_days` | `?int` |
@@ -388,12 +392,18 @@ A bank account for this invoice that differs from the one in the account setting
 
 | Property | Billomat field | Type | Purpose |
 |---|---|---|---|
-| `invoiceId` | `invoice_id` | `?int` | For correction invoices: ID of the corrected invoice |
+| `invoiceId` | `invoice_id` | `?int` | For correction invoices: ID of the corrected invoice (see [Correction invoices](#correction-invoices)) |
 | `offerId` | `offer_id` | `?int` | Source [offer](offers.md) |
 | `confirmationId` | `confirmation_id` | `?int` | Source [confirmation](confirmations.md) |
 | `recurringId` | `recurring_id` | `?int` | Source [recurring invoice](recurrings.md) |
 | `freeTextId` | `free_text_id` | `?int` | Free text template for title/label/intro/note |
 | `templateId` | `template_id` | `?int` | Template for PDF generation |
+
+### Correction invoices
+
+A correction invoice is a regular invoice that references the corrected one through `invoiceId`. `preset(invoiceId: $id)` prefills it; the items have to be added by hand (see `preset()`) with a **negative quantity and a positive unit price**, for example `quantity: -1.0, unitPrice: Money::of('100')` to reverse a 100 € item. Billomat allows one correction invoice *or* one credit note per invoice, and a correction can't be corrected again.
+
+In the e-invoice Billomat sends it with type code 384 and the number and date of the corrected invoice (BT-25/BT-26); the amounts appear as positive values with a negative quantity. Billomat only creates an e-invoice for a correction if the corrected invoice was an e-invoice itself.
 
 ### Items
 
@@ -534,7 +544,7 @@ Billomat's API documentation only shows XML. These are the JSON bodies the SDK s
 
 ## Pitfalls
 
-- **E-invoice (undocumented).** Billomat returns `facturx_reference` (`Invoice::$facturxReference`) in API responses but doesn't describe it in the API docs. The SDK only reads it (types derived from observed values); writing it is not supported because there is no specification.
+- **E-invoice data comes from several places.** Tax category per tax rate, unit code per unit, Leitweg-ID and SEPA mandate on the client, creditor ID in the settings: see [E-invoices](e-invoices.md) for what to set before `complete()`.
 - **`update()` only on `DRAFT`.** Once `complete()` has run, a PUT no longer changes the invoice. Use `cancel()` plus a new invoice, or a correction invoice linked via `invoiceId`.
 - **`delete()` isn't limited to `DRAFT`.** Billomat's API deletes documents in any status (the sandbox returns 200 for completed and canceled ones as well). Prefer `cancel()` for completed documents: issued documents have to be kept for bookkeeping (GoBD), and deleting one leaves a gap in the number sequence.
 - **`preset()` copies no items.** See `preset()` above; the source's items have to be transferred by hand.

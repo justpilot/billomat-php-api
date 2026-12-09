@@ -97,10 +97,13 @@ Constructor: `new InvoiceItemCreateOptions(float $quantity, Money $unitPrice, â€
 | `taxName` | `tax_name` | `?string` | Name of the tax rate, e.g. `MwSt` |
 | `taxRate` | `tax_rate` | `?float` | Percentage, e.g. `19.0` |
 | `taxChangedManually` | `tax_changed_manually` | `?bool` | Set when the tax rate differs from the client's/article's default |
+| `taxId` | `tax_id` | `?int` | ID of a [tax rate](taxes.md); see below |
 | `reduction` | `reduction` | `?string` | Discount, absolute (`"5"`) or relative (`"10%"`) |
 | `position` | `position` | `?int` | Sort order; usually assigned automatically on create |
 
 `toArray()` drops `null` values. `quantity` and `unit_price` are never `null`, so they are always sent (`unit_price` as a string via `Money::toString()`).
+
+`taxId` links the item to a tax rate: Billomat takes over its name and rate (overriding `taxName`/`taxRate`), and the [e-invoice](e-invoices.md) takes the VAT category and exemption reason from it (BT-151, BT-118 to BT-121). Billomat recommends sending it on every item; a `taxRate` sent along must match the tax rate (otherwise 400). It is write-only in the SDK: Billomat only returns it in API version 2, so `InvoiceItem` has no `taxId`; the read model shows the resulting `taxName`/`taxRate`. Credit note items take `taxId` as well (needed for e-credit notes with 0 % items).
 
 ## Write model: `InvoiceItemUpdateOptions`
 

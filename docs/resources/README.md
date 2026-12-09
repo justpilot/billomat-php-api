@@ -19,6 +19,7 @@ Every Billomat resource is a property on `BillomatClient`; sub-resources hang of
 |---|---|---|
 | Invoices | `$billomat->invoices`, `->items`, `->payments`, `->comments`, `->tags` | [invoices.md](invoices.md), [items](invoice-items.md), [payments](invoice-payments.md), [comments](invoice-comments.md), [tags](invoice-tags.md) |
 | Recurring invoices | `$billomat->recurrings`, `->items`, `->tags`, `->emailReceivers` | [recurrings.md](recurrings.md) |
+| E-invoices (XRechnung/ZUGFeRD) | `$billomat->eInvoices` | [e-invoices.md](e-invoices.md) |
 | Offers | `$billomat->offers`, `->items`, `->comments`, `->tags` | [offers.md](offers.md) |
 | Confirmations | `$billomat->confirmations`, `->items`, `->comments`, `->tags` | [confirmations.md](confirmations.md) |
 | Delivery notes | `$billomat->deliveryNotes`, `->items`, `->comments`, `->tags` | [delivery-notes.md](delivery-notes.md) |

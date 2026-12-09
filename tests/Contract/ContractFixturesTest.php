@@ -227,6 +227,7 @@ final class ContractFixturesTest extends TestCase
             'user-properties' => ['key' => 'user-property', 'list' => static fn (BillomatClient $b): array => $b->users->properties->list(), 'get' => static fn (BillomatClient $b): ?object => $b->users->properties->get(1)],
             'roles' => ['key' => 'role', 'list' => static fn (BillomatClient $b): array => $b->roles->list(), 'get' => static fn (BillomatClient $b): ?object => $b->roles->get(1)],
             'activity-feed' => ['key' => 'activity', 'list' => static fn (BillomatClient $b): array => $b->activities->list(), 'get' => null],
+            'e-invoices' => ['key' => 'e-invoice', 'list' => null, 'get' => static fn (BillomatClient $b): object => $b->eInvoices->xml(1)],
             'settings' => ['key' => 'settings', 'list' => null, 'get' => static fn (BillomatClient $b): object => $b->settings->get()],
         ];
     }

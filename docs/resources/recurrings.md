@@ -18,7 +18,7 @@ $billomat->recurrings->emailReceivers // email recipients (TO/CC/BCC)
 A recurring invoice is a template for repeating invoices: what is billed to whom, at what interval, and what happens on each run?
 
 - **Interval**: `cycle` + `cycleNumber` (e.g. `MONTHLY` × `2` → every two months) plus `startDate`, `endDate` and optionally `iterations`.
-- **Action**: `action` defines what Billomat does on each run, from "only create a draft" to "create, complete and send by email".
+- **Action**: `action` defines what Billomat does on each run, from "only create a draft" to "create, complete and send by email" (also with the [e-invoice](e-invoices.md) attached).
 - **Content**: items are maintained separately as `RecurringItem`s.
 
 Over time, a recurring invoice produces regular invoices; they reference their recurring invoice via `Invoice::$recurringId` (see [Invoices](invoices.md)).
@@ -173,11 +173,15 @@ Constructor: `new RecurringCreateOptions(int $clientId, …)`. `clientId` is req
 | `supplyDateType` | `supply_date_type` | `?SupplyDateType` |
 | `supplyDateStartFixed` | `supply_date_start_fixed` | `?\DateTimeImmutable` |
 | `supplyDateEndFixed` | `supply_date_end_fixed` | `?\DateTimeImmutable` |
+| `supplyDateStartFormula` | `supply_date_start_formula` | `?string` (max. 255 characters) |
+| `supplyDateEndFormula` | `supply_date_end_formula` | `?string` (max. 255 characters) |
 | `dueDays` | `due_days` | `?int` |
 | `discountRate` | `discount_rate` | `?int` |
 | `discountDays` | `discount_days` | `?int` |
 
-Billomat returns and accepts `supply_date_start_fixed` and `supply_date_end_fixed` (a fixed delivery/service period) without documenting them. The read model also has `supplyDateStartFormula` and `supplyDateEndFormula`; their format is undocumented, so the SDK doesn't send them.
+The delivery/service period of the generated invoices is set per side either as a fixed date (`supplyDateStartFixed`/`supplyDateEndFixed`) or as a formula with Billomat's date placeholders (`supplyDateStartFormula`/`supplyDateEndFormula`), evaluated on the day the invoice is generated, e.g. `[Date.dates-1M]` or `01.[Date.month].[Date.year]`; the result becomes `supplyDateStart`/`supplyDateEnd` of the invoice. Billomat rejects a fixed date and a formula on the same side (400). It only checks a formula when it generates an invoice, not when you save it; an invalid formula made `$billomat->eInvoices->validateRecurring()` fail with HTTP 500 in the sandbox.
+
+`supplyDate` and `supplyDateType` are `@deprecated`: Billomat still accepts them, but the e-invoice can't use a free-text date and falls back to the invoice date.
 
 ### Bank account and e-invoice references
 
@@ -321,6 +325,7 @@ Constructor: `new RecurringItemCreateOptions(float $quantity, Money $unitPrice, 
 | `articleId` | `article_id` | `?int` |
 | `title`, `description`, `unit` | same | `?string` |
 | `taxName`, `taxRate`, `taxChangedManually` | same | `?string`, `?float`, `?bool` |
+| `taxId` | `tax_id` | `?int`, write-only: ID of a tax rate, see [invoice items](invoice-items.md#write-model-invoiceitemcreateoptions) |
 | `reduction` | `reduction` | `?string` |
 | `position` | `position` | `?int` |
 
@@ -394,7 +399,12 @@ Both values are required constructor parameters: `type` (`RecurringEmailReceiver
   - `CREATE`: only creates a draft invoice,
   - `COMPLETE`: creates and completes the invoice (the PDF is generated),
   - `EMAIL`: creates, completes and sends it by email (uses `recurring-email-receivers`),
-  - `MAIL`: creates, completes and sends it by post (Pixelletter, costs money).
+  - `MAIL`: creates, completes and sends it by post (Pixelletter, costs money),
+  - `EMAILBRIEF`: listed by Billomat without a description (the name suggests email plus letter),
+  - `EMAIL_XML`: like `EMAIL`, sent as e-invoice in XML format (CII),
+  - `EMAIL_ZUGFERD`: like `EMAIL`, sent as ZUGFeRD PDF; needs a template (`templateId`) that produces PDF/A-3b, otherwise Billomat rejects it.
+
+  `EMAIL_XML` and `EMAIL_ZUGFERD` are only available with e-invoicing enabled. Uploaded Word templates for invoices always produce PDF/A-3b once e-invoicing is enabled.
 - [`RecurringEmailReceiverType`](../../src/Model/Enum/RecurringEmailReceiverType.php): `TO`, `CC`, `BCC` with the wire values `To`/`Cc`/`Bcc`, as Billomat returns them. `fromApi()` also accepts other casing (the Billomat docs use lowercase).
 - [`PaymentType`](../../src/Model/Enum/PaymentType.php), [`NetGross`](../../src/Model/Enum/NetGross.php), [`SupplyDateType`](../../src/Model/Enum/SupplyDateType.php), [`ItemType`](../../src/Model/Enum/ItemType.php): see [Invoices](invoices.md#enums).
 

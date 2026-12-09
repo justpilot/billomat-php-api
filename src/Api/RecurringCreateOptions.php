@@ -65,6 +65,8 @@ final readonly class RecurringCreateOptions implements WriteOptions
          *
          * Billomat-Feld: supply_date
          * Typ: MIXED (DATE/ALNUM)
+         *
+         * @deprecated für E-Rechnungen supplyDateStartFixed/supplyDateEndFixed oder supplyDateStartFormula/supplyDateEndFormula verwenden; einen Freitext übernimmt die E-Rechnung nicht (sie nutzt dann das Rechnungsdatum)
          */
         public ?DateTimeImmutable $supplyDate = null,
         /**
@@ -72,26 +74,50 @@ final readonly class RecurringCreateOptions implements WriteOptions
          *
          * Billomat-Feld: supply_date_type
          * Typ: ALNUM („SUPPLY_DATE“, „DELIVERY_DATE“, „SUPPLY_TEXT“, „DELIVERY_TEXT“)
+         *
+         * @deprecated für E-Rechnungen supplyDateStartFixed/supplyDateEndFixed oder supplyDateStartFormula/supplyDateEndFormula verwenden; einen Freitext übernimmt die E-Rechnung nicht (sie nutzt dann das Rechnungsdatum)
          */
         public ?SupplyDateType $supplyDateType = null,
         /**
-         * Fester Beginn des Liefer-/Leistungszeitraums.
+         * Fester Beginn des Liefer-/Leistungszeitraums (BT-73).
          *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
+         * Je Seite entweder festes Datum oder Formel (supply_date_start_formula).
          * Format: YYYY-MM-DD
          *
          * Billomat-Feld: supply_date_start_fixed
+         * Typ: DATE
          */
         public ?DateTimeImmutable $supplyDateStartFixed = null,
         /**
-         * Festes Ende des Liefer-/Leistungszeitraums.
+         * Festes Ende des Liefer-/Leistungszeitraums (BT-74).
          *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
+         * Je Seite entweder festes Datum oder Formel (supply_date_end_formula).
          * Format: YYYY-MM-DD
          *
          * Billomat-Feld: supply_date_end_fixed
+         * Typ: DATE
          */
         public ?DateTimeImmutable $supplyDateEndFixed = null,
+        /**
+         * Beginn des Liefer-/Leistungszeitraums als Formel mit Datums-Platzhaltern (max. 255 Zeichen, BT-73).
+         *
+         * Je Seite entweder festes Datum (supply_date_start_fixed) oder Formel; beides zugleich lehnt Billomat ab.
+         * Billomat prüft die Formel erst beim Erzeugen der Rechnung, nicht beim Speichern.
+         *
+         * Billomat-Feld: supply_date_start_formula
+         * Typ: ALNUM (max. 255)
+         */
+        public ?string $supplyDateStartFormula = null,
+        /**
+         * Ende des Liefer-/Leistungszeitraums als Formel mit Datums-Platzhaltern (max. 255 Zeichen, BT-74).
+         *
+         * Je Seite entweder festes Datum (supply_date_end_fixed) oder Formel; beides zugleich lehnt Billomat ab.
+         * Billomat prüft die Formel erst beim Erzeugen der Rechnung, nicht beim Speichern.
+         *
+         * Billomat-Feld: supply_date_end_formula
+         * Typ: ALNUM (max. 255)
+         */
+        public ?string $supplyDateEndFormula = null,
         /**
          * Tage bis zur Fälligkeit der erzeugten Rechnungen.
          *
@@ -201,42 +227,49 @@ final readonly class RecurringCreateOptions implements WriteOptions
          * Von Billomat geliefert und angenommen, aber nur bei Rechnungen dokumentiert.
          *
          * Billomat-Feld: bank_iban
+         * Typ: ALNUM (IBAN)
          */
         public ?string $bankIban = null,
         /**
          * BIC der abweichenden Bankverbindung.
          *
          * Billomat-Feld: bank_swift
+         * Typ: ALNUM (BIC)
          */
         public ?string $bankSwift = null,
         /**
          * Kontoinhaber der abweichenden Bankverbindung (max. 250 Zeichen).
          *
          * Billomat-Feld: bank_account_owner
+         * Typ: ALNUM (max. 250)
          */
         public ?string $bankAccountOwner = null,
         /**
          * Name der Bank der abweichenden Bankverbindung (max. 100 Zeichen).
          *
          * Billomat-Feld: bank_name
+         * Typ: ALNUM (max. 100)
          */
         public ?string $bankName = null,
         /**
          * Bestellreferenz bzw. Auftragsnummer des Käufers für E-Rechnungen (max. 32 Zeichen).
          *
          * Billomat-Feld: facturx_reference
+         * Typ: ALNUM (max. 32)
          */
         public ?string $facturxReference = null,
         /**
          * Projektreferenz für E-Rechnungen (max. 255 Zeichen).
          *
          * Billomat-Feld: project_reference
+         * Typ: ALNUM (max. 255)
          */
         public ?string $projectReference = null,
         /**
          * Vertragsreferenz für E-Rechnungen (max. 255 Zeichen).
          *
          * Billomat-Feld: contract_reference
+         * Typ: ALNUM (max. 255)
          */
         public ?string $contractReference = null,
         /**
@@ -462,6 +495,18 @@ final readonly class RecurringCreateOptions implements WriteOptions
     public function withSupplyDateEndFixed(?DateTimeImmutable $supplyDateEndFixed): self
     {
         return clone($this, ['supplyDateEndFixed' => $supplyDateEndFixed]);
+    }
+
+    /** Kopie mit geändertem `supplyDateStartFormula`. */
+    public function withSupplyDateStartFormula(?string $supplyDateStartFormula): self
+    {
+        return clone($this, ['supplyDateStartFormula' => $supplyDateStartFormula]);
+    }
+
+    /** Kopie mit geändertem `supplyDateEndFormula`. */
+    public function withSupplyDateEndFormula(?string $supplyDateEndFormula): self
+    {
+        return clone($this, ['supplyDateEndFormula' => $supplyDateEndFormula]);
     }
 
     /** Kopie mit geändertem `dueDays`. */
@@ -743,6 +788,8 @@ final readonly class RecurringCreateOptions implements WriteOptions
             'supply_date_type' => $this->supplyDateType?->value,
             'supply_date_start_fixed' => $this->supplyDateStartFixed?->format('Y-m-d'),
             'supply_date_end_fixed' => $this->supplyDateEndFixed?->format('Y-m-d'),
+            'supply_date_start_formula' => $this->supplyDateStartFormula,
+            'supply_date_end_formula' => $this->supplyDateEndFormula,
             'due_days' => $this->dueDays,
             'discount_rate' => $this->discountRate,
             'discount_days' => $this->discountDays,

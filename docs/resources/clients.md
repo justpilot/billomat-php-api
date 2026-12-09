@@ -241,6 +241,16 @@ Every field is a constructor parameter with a default and is passed as a named a
 | `sepaMandate` | `sepa_mandate` | `?string` |
 | `sepaMandateDate` | `sepa_mandate_date` | `?string` (`YYYY-MM-DD`) |
 
+For direct debit the [e-invoice](e-invoices.md) needs the mandate reference and the client's `bankIban` here, plus your creditor ID in the [settings](settings.md) (`sepaCreditorId`).
+
+### E-invoicing
+
+| Property | Billomat field | Type |
+|---|---|---|
+| `facturxIdentifier` | `facturx_identifier` | `?string`: the Leitweg-ID (BT-10 buyer reference) |
+
+Invoices to public authorities (XRechnung) need the client's Leitweg-ID; in the web UI it is *Kundendaten › Leitweg-ID*. Without it Billomat sends the client number as buyer reference. Billomat returns and accepts the field without documenting it (sandbox, December 2026: the value ends up as `BuyerReference` in the XML).
+
 ### Payment terms
 
 | Property | Billomat field | Type |
@@ -313,7 +323,8 @@ Same fields as `ClientCreateOptions`, all optional. Only fields that are not `nu
 | `sepaMandateDate` | `?\DateTimeImmutable` | |
 | `defaultPaymentTypes` | `list<PaymentType>` | |
 | `revenueGross`, `revenueNet` | `?Money` | Revenue with this client (read-only), see [Money](../concepts/money.md) |
-| `facturxIdentifier`, `sellerIdentifier` | `?string` | E-invoicing (ZUGFeRD/Factur-X), see Pitfalls |
+| `facturxIdentifier` | `?string` | Leitweg-ID for e-invoices (BT-10) |
+| `sellerIdentifier` | `?string` | Read-only, seller identifier for e-invoices (BT-29); on your own company (`getMyself()`) |
 | `customField` | `?string` | Free-form extra field, see [Custom meta attributes](../concepts/custom-meta-attributes.md) |
 | `extra` | `array<string, mixed>` | Fields Billomat returns that the SDK doesn't map (yet), see [Models](../concepts/models.md) |
 
@@ -402,7 +413,7 @@ Billomat's API documentation only shows XML. These are the JSON bodies the SDK s
 
 ## Pitfalls
 
-- **E-invoicing (undocumented).** Billomat returns `facturx_identifier` and `seller_identifier` in API responses but doesn't describe them in the API docs. The SDK only reads them (types derived from observed values); writing isn't supported for lack of a specification.
+- **E-invoicing (undocumented).** Billomat returns `facturx_identifier` (the Leitweg-ID) and `seller_identifier` without describing them in the API docs. The SDK writes `facturx_identifier`, which the sandbox accepts; `seller_identifier` stays read-only. What else an e-invoice needs from the client (email address, VAT ID for reverse charge, delivery address) is listed in [E-invoices](e-invoices.md).
 - **Single-item list quirk.** When a list contains only one client, Billomat sometimes sends it as an object instead of a list. `ClientsApi::list()` normalizes this, so you always get a `list<Client>`.
 - **Archived clients can't be updated.** Send `archived: false` in a first `ClientUpdateOptions` request, then the remaining changes in a second one.
 - **`number_length` shorter than the actual length.** If `number` already has more digits, Billomat's validation fails and you get a `ValidationException`.

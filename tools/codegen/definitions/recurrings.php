@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 $optionsOrder = [
     'client_id', 'contact_id', 'client_delivery_address_id', 'address', 'number_pre', 'supply_date', 'supply_date_type',
-    'supply_date_start_fixed', 'supply_date_end_fixed', 'due_days', 'discount_rate',
+    'supply_date_start_fixed', 'supply_date_end_fixed', 'supply_date_start_formula', 'supply_date_end_formula', 'due_days', 'discount_rate',
     'discount_days', 'name', 'title', 'label', 'intro', 'note', 'reduction', 'currency_code', 'net_gross', 'quote',
     'payment_types', 'bank_iban', 'bank_swift', 'bank_account_owner', 'bank_name', 'facturx_reference', 'project_reference',
     'contract_reference', 'action', 'cycle_number', 'cycle', 'hour', 'start_date', 'end_date', 'iterations', 'email_sender',
@@ -66,7 +66,7 @@ return [
     // Die Reihenfolge entspricht den Konstruktor-Parametern des Read-Models (BC für positionale Aufrufe).
     'filter' => [
         'class' => 'RecurringFilter',
-        'endpoint' => 'GET /api/recurrings?label=foo',
+        'endpoint' => 'GET /api/recurrings',
         'fields' => [
             'payment_type' => ['enum' => 'PaymentType'],
             'cycle' => ['enum' => 'RecurringCycle'],
@@ -81,12 +81,28 @@ return [
         'created' => ['type' => 'datetime', 'readOnly' => true, 'doc' => 'Erstellungszeitpunkt der Abo-Rechnung.'],
         'address' => ['doc' => 'Komplette Adresse.', 'details' => ['Wird ein leerer Wert übergeben, wird die aktuelle Kunden-Adresse verwendet.']],
         // BC: Die Spec erlaubt auch Freitext (MIXED), das SDK führt das Feld als Datum.
-        'supply_date' => ['type' => 'date', 'doc' => 'Liefer-/Leistungsdatum.'],
-        'supply_date_type' => ['enum' => 'SupplyDateType', 'doc' => 'Typ des Liefer-/Leistungsdatums.'],
-        'supply_date_start_fixed' => ['type' => 'date', 'writable' => true, 'doc' => 'Fester Beginn des Liefer-/Leistungszeitraums.', 'details' => ['Von Billomat geliefert und angenommen, aber nicht dokumentiert.']],
-        'supply_date_end_fixed' => ['type' => 'date', 'writable' => true, 'doc' => 'Festes Ende des Liefer-/Leistungszeitraums.', 'details' => ['Von Billomat geliefert und angenommen, aber nicht dokumentiert.']],
-        'supply_date_start_formula' => ['type' => 'string', 'readOnly' => true, 'doc' => 'Formel für den Beginn des Liefer-/Leistungszeitraums.', 'details' => ['Von Billomat geliefert, aber nicht dokumentiert.']],
-        'supply_date_end_formula' => ['type' => 'string', 'readOnly' => true, 'doc' => 'Formel für das Ende des Liefer-/Leistungszeitraums.', 'details' => ['Von Billomat geliefert, aber nicht dokumentiert.']],
+        'supply_date' => ['type' => 'date', 'doc' => 'Liefer-/Leistungsdatum.', 'deprecated' => 'für E-Rechnungen supplyDateStartFixed/supplyDateEndFixed oder supplyDateStartFormula/supplyDateEndFormula verwenden; einen Freitext übernimmt die E-Rechnung nicht (sie nutzt dann das Rechnungsdatum)'],
+        'supply_date_type' => ['enum' => 'SupplyDateType', 'doc' => 'Typ des Liefer-/Leistungsdatums.', 'deprecated' => 'für E-Rechnungen supplyDateStartFixed/supplyDateEndFixed oder supplyDateStartFormula/supplyDateEndFormula verwenden; einen Freitext übernimmt die E-Rechnung nicht (sie nutzt dann das Rechnungsdatum)'],
+        'supply_date_start_fixed' => ['type' => 'date', 'writable' => true, 'doc' => 'Fester Beginn des Liefer-/Leistungszeitraums (BT-73).', 'details' => ['Je Seite entweder festes Datum oder Formel (supply_date_start_formula).']],
+        'supply_date_end_fixed' => ['type' => 'date', 'writable' => true, 'doc' => 'Festes Ende des Liefer-/Leistungszeitraums (BT-74).', 'details' => ['Je Seite entweder festes Datum oder Formel (supply_date_end_formula).']],
+        'supply_date_start_formula' => [
+            'type' => 'string',
+            'writable' => true,
+            'doc' => 'Beginn des Liefer-/Leistungszeitraums als Formel mit Datums-Platzhaltern (max. 255 Zeichen, BT-73).',
+            'details' => [
+                'Je Seite entweder festes Datum (supply_date_start_fixed) oder Formel; beides zugleich lehnt Billomat ab.',
+                'Billomat prüft die Formel erst beim Erzeugen der Rechnung, nicht beim Speichern.',
+            ],
+        ],
+        'supply_date_end_formula' => [
+            'type' => 'string',
+            'writable' => true,
+            'doc' => 'Ende des Liefer-/Leistungszeitraums als Formel mit Datums-Platzhaltern (max. 255 Zeichen, BT-74).',
+            'details' => [
+                'Je Seite entweder festes Datum (supply_date_end_fixed) oder Formel; beides zugleich lehnt Billomat ab.',
+                'Billomat prüft die Formel erst beim Erzeugen der Rechnung, nicht beim Speichern.',
+            ],
+        ],
         'due_days' => ['doc' => 'Tage bis zur Fälligkeit der erzeugten Rechnungen.'],
         'discount_rate' => ['create' => ['type' => 'int'], 'update' => ['type' => 'int'], 'doc' => 'Skonto in Prozent.'],
         'discount_days' => ['doc' => 'Skontofrist in Tagen.'],

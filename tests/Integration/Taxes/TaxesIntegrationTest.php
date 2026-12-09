@@ -79,8 +79,10 @@ final class TaxesIntegrationTest extends AbstractBillomatIntegrationTestCase
         self::assertSame($name.' (umbenannt)', $renamed->name);
         self::assertSame($rate, $billomat->taxes->getOrFail($taxId)->rate);
 
-        // 4) E-Rechnungs-Codes (von Billomat nicht dokumentiert, aber angenommen)
+        // 4) E-Rechnungs-Codes; jede Kategorie außer S verlangt seit Billomats Update vom 3.12.2026 einen
+        //    Satz von 0 % (sonst HTTP 400 mit leerer Fehlermeldung)
         $coded = $billomat->taxes->update($taxId, new TaxRateUpdateOptions(
+            rate: 0.0,
             vatCategoryCode: 'E',
             vatExemptionReasonCode: 'VATEX-EU-132',
             vatExemptionReasonText: 'Steuerbefreit',

@@ -279,9 +279,11 @@ final readonly class Client
         /** Freies Zusatzfeld (siehe Custom-Meta-Attribute). */
         public ?string $customField = null,
         /**
-         * Kennung für E-Rechnungen (ZUGFeRD/Factur-X).
+         * Leitweg-ID des Kunden für E-Rechnungen (BT-10 Buyer reference).
          *
-         * Von Billomat geliefert, aber nicht dokumentiert.
+         * Pflicht bei Rechnungen an öffentliche Auftraggeber (XRechnung); ohne sie sendet Billomat die Kundennummer.
+         * In der Oberfläche: Kundendaten › Leitweg-ID. Von Billomat geliefert und angenommen, aber nicht dokumentiert
+         * (Sandbox, Dezember 2026: landet in der E-Rechnung als BuyerReference).
          */
         public ?string $facturxIdentifier = null,
         /**

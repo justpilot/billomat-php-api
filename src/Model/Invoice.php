@@ -24,7 +24,7 @@ use const DATE_ATOM;
  * welcher Endpoint genutzt wurde und welche Einstellungen im Account aktiv sind.
  *
  * Dokumentation:
- * https://www.billomat.com/en/api/invoices/
+ * https://www.billomat.com/api/rechnungen/
  *
  * Generiert aus tools/codegen/definitions/invoices.php – nicht von Hand bearbeiten,
  * sondern die Definition anpassen und `composer generate` ausführen.

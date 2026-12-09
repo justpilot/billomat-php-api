@@ -16,7 +16,7 @@ use Justpilot\Billomat\Model\Enum\PaymentType;
  * Query-Parameter (z. B. benutzerdefinierte Attribute) gehen über `extra`.
  *
  * Doku:
- * https://www.billomat.com/en/api/invoices/
+ * https://www.billomat.com/api/rechnungen/
  *
  * Generiert aus tools/codegen/definitions/invoices.php – nicht von Hand bearbeiten,
  * sondern die Definition anpassen und `composer generate` ausführen.

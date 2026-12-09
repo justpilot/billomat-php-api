@@ -88,7 +88,9 @@ Constructor: `new TaxRateCreateOptions(string $name, float $rate, bool $isDefaul
 | `vatExemptionReasonCode` | `vat_exemption_reason_code` | `?string` | Exemption reason for e-invoices, code list VATEX (e.g. `VATEX-EU-132`) |
 | `vatExemptionReasonText` | `vat_exemption_reason_text` | `?string` | Exemption reason as text |
 
-`name`, `rate` and `isDefault` are always sent; the e-invoice fields only when set. Billomat returns and accepts the three `vat_*` fields without documenting them; the SDK keeps them as strings because Billomat doesn't say which codes it accepts.
+`name`, `rate` and `isDefault` are always sent; the e-invoice fields only when set. The SDK keeps the three `vat_*` fields as strings.
+
+Billomat lists the categories `S` standard, `Z` zero rate, `E` exempt, `AE` reverse charge, `K` intra-community supply, `G` export outside the EU and `O` not taxable. Every tax rate an e-invoice uses needs a category (rates above 0 % are already `S`), and every category except `S` and `Z` needs `vatExemptionReasonText` (max. 255 characters); `vatExemptionReasonCode` is optional (max. 50 characters). Every category except `S` requires a rate of 0 %: Billomat rejects, say, `E` on a 7 % rate with HTTP 400 and an empty error message, so send `rate: 0.0` along when you change the category. Link items to the tax rate with `taxId`, see [E-invoices](e-invoices.md).
 
 ## Write model: `TaxRateUpdateOptions`
 

@@ -16,6 +16,8 @@ exclude = [
     '^https?://([a-z0-9-]+\.)?example\.(com|org|net)',
     '^https?://mycompany\.billomat\.net',
     '^https?://localhost',
+    # Billomats Hilfe-Center (Zendesk) beantwortet automatisierte Abrufe mit 403.
+    '^https?://support\.aifinyo\.de',
 ]
 
 max_concurrency = 8

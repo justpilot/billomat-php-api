@@ -47,25 +47,22 @@ final readonly class TaxRateUpdateOptions implements WriteOptions
         /**
          * Umsatzsteuer-Kategorie für E-Rechnungen (Codeliste UNCL5305, z. B. "S", "Z", "E", "AE").
          *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
-         *
          * Billomat-Feld: vat_category_code
+         * Typ: ALNUM (S, Z, E, AE, K, G, O)
          */
         public string|Clear|null $vatCategoryCode = null,
         /**
          * Code des Befreiungsgrunds für E-Rechnungen (Codeliste VATEX, z. B. "VATEX-EU-132").
          *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
-         *
          * Billomat-Feld: vat_exemption_reason_code
+         * Typ: ALNUM (max. 50)
          */
         public string|Clear|null $vatExemptionReasonCode = null,
         /**
          * Befreiungsgrund als Text für E-Rechnungen.
          *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
-         *
          * Billomat-Feld: vat_exemption_reason_text
+         * Typ: ALNUM (max. 255)
          */
         public string|Clear|null $vatExemptionReasonText = null,
     ) {

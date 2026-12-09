@@ -20,7 +20,7 @@ use Justpilot\Billomat\Model\Enum\SupplyDateType;
  * Positionen lassen sich beim Anlegen über `items:` bzw. withItem() direkt mitsenden.
  *
  * Doku:
- * https://www.billomat.com/en/api/invoices/
+ * https://www.billomat.com/api/rechnungen/
  *
  * Generiert aus tools/codegen/definitions/invoices.php – nicht von Hand bearbeiten,
  * sondern die Definition anpassen und `composer generate` ausführen.

@@ -1,0 +1,8 @@
+{
+    "e-invoice": {
+        "element_id": "27400569",
+        "type": "e-invoice",
+        "filename": "Rechnung RE00694.xml",
+        "url": "https://billomat-live-customer-data.s3.eu-central-1.amazonaws.com/100000/e-documents/invoices/e-invoice_27400569.xml?response-content-disposition=filename%3DRechnung%2BRE00694.xml&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ANONYMIZED%2F20261209%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20261209T105500Z&X-Amz-SignedHeaders=host&X-Amz-Expires=1200&X-Amz-Signature=0000000000000000000000000000000000000000000000000000000000000000"
+    }
+}

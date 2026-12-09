@@ -4,6 +4,7 @@
         "title": "Travel expenses",
         "quantity": 1,
         "unit_price": "15",
+        "tax_id": 4001,
         "invoice_id": 2001
     }
 }

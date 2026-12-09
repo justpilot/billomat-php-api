@@ -400,6 +400,16 @@ final readonly class ClientCreateOptions implements WriteOptions
          * @var list<PaymentType>
          */
         public array $defaultPaymentTypes = [],
+        /**
+         * Leitweg-ID des Kunden für E-Rechnungen (BT-10 Buyer reference).
+         *
+         * Pflicht bei Rechnungen an öffentliche Auftraggeber (XRechnung); ohne sie sendet Billomat die Kundennummer.
+         * In der Oberfläche: Kundendaten › Leitweg-ID. Von Billomat geliefert und angenommen, aber nicht dokumentiert
+         * (Sandbox, Dezember 2026: landet in der E-Rechnung als BuyerReference).
+         *
+         * Billomat-Feld: facturx_identifier
+         */
+        public ?string $facturxIdentifier = null,
     ) {
     }
 
@@ -701,6 +711,12 @@ final readonly class ClientCreateOptions implements WriteOptions
         return clone($this, ['defaultPaymentTypes' => $defaultPaymentTypes]);
     }
 
+    /** Kopie mit geändertem `facturxIdentifier`. */
+    public function withFacturxIdentifier(?string $facturxIdentifier): self
+    {
+        return clone($this, ['facturxIdentifier' => $facturxIdentifier]);
+    }
+
     /**
      * Serialisiert die Options in ein Billomat-Payload-Array.
      *
@@ -758,6 +774,7 @@ final readonly class ClientCreateOptions implements WriteOptions
             'sepa_mandate' => $this->sepaMandate,
             'sepa_mandate_date' => $this->sepaMandateDate,
             'default_payment_types' => [] === $this->defaultPaymentTypes ? null : implode(',', array_map(static fn (PaymentType $v): string => $v->value, $this->defaultPaymentTypes)),
+            'facturx_identifier' => $this->facturxIdentifier,
         ], static fn (mixed $v): bool => null !== $v);
     }
 }

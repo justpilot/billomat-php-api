@@ -355,6 +355,7 @@ Constructor: `new CreditNoteItemCreateOptions(float $quantity, Money $unitPrice)
 | `taxChangedManually` | `tax_changed_manually` | `?bool` | |
 | `reduction` | `reduction` | `?string` | |
 | `position` | `position` | `?int` | sort order in the PDF |
+| `taxId` | `tax_id` | `?int` | write-only: ID of a [tax rate](taxes.md); VAT category and exemption reason of the e-credit note come from it. Needed for e-credit notes with 0 % items; see [invoice items](invoice-items.md#write-model-invoiceitemcreateoptions) |
 
 ## Write model: `CreditNoteCommentCreateOptions`
 

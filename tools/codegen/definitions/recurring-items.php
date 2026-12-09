@@ -18,4 +18,7 @@ return (require __DIR__ . '/shared/items.php')(
     docUrl: 'https://www.billomat.com/api/abo-rechnungen/positionen/',
     omit: ['created'],
     optionsOnly: [],
+    extra: [
+        'tax_id' => (require __DIR__ . '/shared/tax-id.php')('E-Rechnung'),
+    ],
 );

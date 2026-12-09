@@ -82,6 +82,8 @@ A partial update: only non-`null` fields are sent, and `Clear::Field` empties a 
 
 Removes the delivery address.
 
+Once an invoice uses a delivery address, Billomat keeps it unchanged so that invoice stays correct: `update()` may only change `label` and `isDefault`, and `delete()` is rejected. Create a new address for a new location. Billomat also rejects a second, identical address for the same client.
+
 ## Write model: `ClientDeliveryAddressCreateOptions`
 
 All fields are optional, nullable constructor parameters passed as named arguments. The object is immutable (`final readonly`); each field has a `with*()` method that returns a modified copy.

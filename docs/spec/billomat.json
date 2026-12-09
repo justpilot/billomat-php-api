@@ -5,12 +5,12 @@
         "abo-rechnungen": {
             "title": "Abo-Rechnungen",
             "source_url": "https://www.billomat.com/api/abo-rechnungen/",
-            "content_sha256": "fc82503418a8e50d8473266a79d73bb2e160ce15900e181c434fed5c7c96d52e",
+            "content_sha256": "a66c79077923e38c1f6a3e66e14e2534a194e551daa5cd5a2b85539904d6397d",
             "endpoints": [
                 {
                     "name": "Alle Abo-Rechnungen auflisten",
                     "method": "GET",
-                    "path": "/api/recurrings?label=foo",
+                    "path": "/api/recurrings",
                     "description_de": "Listet alle Abo-Rechnungen auf, die „foo“ in der Bezeichnung haben. Groß- und Kleinschreibung wird ignoriert.Folgende Filter-Parameter stehen zur Verfügung:",
                     "filters": [
                         {
@@ -127,6 +127,34 @@
                             "required": false
                         },
                         {
+                            "name": "supply_date_start_fixed",
+                            "type": "DATE",
+                            "description_de": "Fester Beginn des Liefer-/Leistungszeitraums für alle erzeugten Rechnungen, Format YYYY-MM-DD. Nicht zusammen mit supply_date_start_formula verwenden.",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "supply_date_end_fixed",
+                            "type": "DATE",
+                            "description_de": "Festes Ende des Liefer-/Leistungszeitraums, Format YYYY-MM-DD. Nicht zusammen mit supply_date_end_formula verwenden.",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "supply_date_start_formula",
+                            "type": "ALNUM (max. 255)",
+                            "description_de": "Formel für den Beginn des Liefer-/Leistungszeitraums. Wird bei jeder Rechnungserzeugung mit Datumsplatzhaltern ausgewertet (Basis = Erzeugungstag), z. B. [Date.dates-1M] oder 01.[Date.month].[Date.year]. Ergebnis wird supply_date_start der Rechnung.",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "supply_date_end_formula",
+                            "type": "ALNUM (max. 255)",
+                            "description_de": "Formel für das Ende des Liefer-/Leistungszeitraums (wie supply_date_start_formula). Ergebnis wird supply_date_end der Rechnung.",
+                            "default": null,
+                            "required": false
+                        },
+                        {
                             "name": "due_days",
                             "type": "INT",
                             "description_de": "Fälligkeit in Tagen",
@@ -211,9 +239,58 @@
                             "required": false
                         },
                         {
+                            "name": "bank_iban",
+                            "type": "ALNUM (IBAN)",
+                            "description_de": "IBAN einer abweichenden Bankverbindung für diesen Beleg (wird auf PDF und in der E-Rechnung statt der Bankverbindung aus den Einstellungen ausgegeben). Wird mit Prüfsumme validiert. Pflicht, sobald eines der anderen bank_*-Felder gesetzt ist.",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "bank_swift",
+                            "type": "ALNUM (BIC)",
+                            "description_de": "BIC der abweichenden Bankverbindung",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "bank_account_owner",
+                            "type": "ALNUM (max. 250)",
+                            "description_de": "Kontoinhaber der abweichenden Bankverbindung",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "bank_name",
+                            "type": "ALNUM (max. 100)",
+                            "description_de": "Name der Bank der abweichenden Bankverbindung",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "facturx_reference",
+                            "type": "ALNUM (max. 32)",
+                            "description_de": "Bestellreferenz / Auftragsnummer des Käufers für E-Rechnungen (BT-13). Nur verfügbar, wenn facturx_fields_enabled beim eigenen Unternehmen aktiv ist.",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "project_reference",
+                            "type": "ALNUM (max. 255)",
+                            "description_de": "Projektreferenz für E-Rechnungen (BT-11)",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "contract_reference",
+                            "type": "ALNUM (max. 255)",
+                            "description_de": "Vertragsreferenz für E-Rechnungen (BT-12)",
+                            "default": null,
+                            "required": false
+                        },
+                        {
                             "name": "action",
                             "type": "ALNUM",
-                            "description_de": "Auszuführende Aktion (CREATE, COMPLETE, EMAIL, MAIL)",
+                            "description_de": "Auszuführende Aktion (CREATE, COMPLETE, EMAIL, MAIL, EMAILBRIEF, EMAIL_ZUGFERD, EMAIL_XML). EMAIL_ZUGFERD (Versand als ZUGFeRD-PDF) und EMAIL_XML (Versand als E-Rechnung im XML-Format) stehen nur mit aktivierter E-Rechnung zur Verfügung; EMAIL_ZUGFERD erfordert eine Vorlage (template_id), die PDF/A-3b erzeugt. Hochgeladene Word-Vorlagen für Rechnungen erzeugen mit aktivierter E-Rechnung immer PDF/A-3b.",
                             "default": "CREATE",
                             "required": false
                         },
@@ -342,7 +419,7 @@
                     "name": "Abo-Rechnung bearbeiten",
                     "method": "PUT",
                     "path": "/api/recurrings/{id}",
-                    "description_de": "Abo-Rechnungspositionen können nicht direkt über die Abo-Rechnung bearbeitet werden. Bitte dafür über die entsprechende Ressource gehen."
+                    "description_de": "Abo-Rechnungspositionen können nicht direkt über die Abo-Rechnung bearbeitet werden. Bitte dafür über die entsprechende Ressource gehen"
                 },
                 {
                     "name": "Abo-Rechnung löschen",
@@ -420,7 +497,7 @@
         "abo-rechnungen/positionen": {
             "title": "Positionen",
             "source_url": "https://www.billomat.com/api/abo-rechnungen/positionen/",
-            "content_sha256": "06fcb42ec347e66b7a2b7cab90e4083d83ad421954ba2490b321db06ff66e9b5",
+            "content_sha256": "aefbfb20d007b9d0bf9fa3ecd96b85c323004364957a88fd65df6c9642acf25d",
             "endpoints": [
                 {
                     "name": "Alle Positionen einer Abo-Rechnung auflisten",
@@ -486,6 +563,13 @@
                             "type": "FLOAT",
                             "description_de": "Steuerrate in Prozent",
                             "default": "Standard-Steuersatz",
+                            "required": false
+                        },
+                        {
+                            "name": "tax_id",
+                            "type": "INT",
+                            "description_de": "ID des Steuersatzes. Übernimmt Name und Rate des Steuersatzes (überschreibt tax_name/tax_rate) und verknüpft die Position fest mit ihm; Steuerkategorie und Befreiungsgrund für die E-Rechnung kommen dann aus diesem Steuersatz. Wird zusätzlich tax_rate mitgeschickt, muss er zur Rate des Steuersatzes passen (sonst 400 Bad Request). In der Ausgabe erscheint tax_id nur in API-Version 2 (/api/v2/…)",
+                            "default": null,
                             "required": false
                         },
                         {
@@ -3419,13 +3503,13 @@
         "einstellungen/einheiten": {
             "title": "Einheiten",
             "source_url": "https://www.billomat.com/api/einstellungen/einheiten/",
-            "content_sha256": "0d9a99223231451fb023b72333a008b95492bc748860a37706eb28b73950a16a",
+            "content_sha256": "16385f7126813f1597094bd98db6fa75801d7a95ccbf86d55ca897ec4efd0eb7",
             "endpoints": [
                 {
                     "name": "Alle Einheiten auflisten",
                     "method": "GET",
                     "path": "/api/units",
-                    "description_de": "Listet alle Einheiten auf, die „stunde“ in der Bezeichnung haben. Groß- und Kleinschreibung wird ignoriert.Folgende Parameter stehen zur Verfügung:",
+                    "description_de": "Listet alle Einheiten auf, die „stunde“ in der Bezeichnung haben. Groß- und Kleinschreibung wird ignoriert. Folgende Parameter stehen zur Verfügung:",
                     "filters": [
                         {
                             "name": "name",
@@ -3447,6 +3531,13 @@
                             "name": "name",
                             "type": "ALNUM",
                             "description_de": "Bezeichnung der Einheit",
+                            "default": null,
+                            "required": true
+                        },
+                        {
+                            "name": "unece_code",
+                            "type": "ALNUM (max. 10)",
+                            "description_de": "UN/ECE-Einheitencode für E-Rechnungen (BT-130, Codeliste UN/ECE Rec. 20/21), z. B. C62 (Stück), HUR (Stunde), DAY (Tag). Groß-/Kleinschreibung egal, unbekannte Codes werden abgelehnt.",
                             "default": null,
                             "required": true
                         }
@@ -4037,7 +4128,7 @@
         "einstellungen/steuersaetze": {
             "title": "Steuersätze",
             "source_url": "https://www.billomat.com/api/einstellungen/steuersaetze/",
-            "content_sha256": "bdebd45f6cd30719995809681e28f6e079140424f5fa7d3e11edc979af8b968f",
+            "content_sha256": "ab15d2fd8a4de693ac18c14ce425d03bfdd5d6d369f463d70af0c3ac01b5be0a",
             "endpoints": [
                 {
                     "name": "Alle Steuersätze auflisten",
@@ -4053,6 +4144,7 @@
                     "name": "Steuersatz erstellen",
                     "method": "POST",
                     "path": "/api/taxes",
+                    "description_de": "Steuerkategorie, Rate und Befreiungsgrund müssen zusammenpassen: Kategorie S nur mit einer Rate über 0 %, alle anderen Kategorien nur mit 0 %. Bei S und Z ist kein Befreiungsgrund erlaubt, bei E ist er Pflicht (vat_exemption_reason_code oder vat_exemption_reason_text). Geprüft wird beim Erstellen und beim Bearbeiten, sobald rate, vat_category_code oder ein Befreiungsgrund mitgeschickt wird. Sonst antwortet die API mit 400 Bad Request.",
                     "fields": [
                         {
                             "name": "name",
@@ -4069,6 +4161,27 @@
                             "required": true
                         },
                         {
+                            "name": "vat_category_code",
+                            "type": "ALNUM (S, Z, E, AE, K, G, O)",
+                            "description_de": "Umsatzsteuerkategorie nach EN 16931 (BT-118): S (Standard), Z (Nullsatz), E (steuerbefreit), AE (Reverse Charge), K (innergemeinschaftliche Lieferung), G (Ausfuhr), O (nicht steuerbar)",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "vat_exemption_reason_code",
+                            "type": "ALNUM (max. 50)",
+                            "description_de": "Code des Steuerbefreiungsgrunds (BT-121), z. B. VATEX-EU-AE, VATEX-EU-IC, VATEX-EU-G, VATEX-EU-O",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "vat_exemption_reason_text",
+                            "type": "ALNUM (max. 255)",
+                            "description_de": "Text des Steuerbefreiungsgrunds (BT-120)",
+                            "default": null,
+                            "required": false
+                        },
+                        {
                             "name": "is_default",
                             "type": "BOOL",
                             "description_de": "Gibt an, ob es sich um den Standard-Steuersatz handelt (1=ja, 0=nein)",
@@ -4080,12 +4193,14 @@
                 {
                     "name": "Steuersatz bearbeiten",
                     "method": "PUT",
-                    "path": "/api/taxes/{id}"
+                    "path": "/api/taxes/{id}",
+                    "description_de": "Ist der Steuersatz bereits einer Rechnungs- oder Abo-Rechnungsposition zugeordnet, können name, rate, vat_category_code, vat_exemption_reason_code und vat_exemption_reason_text nicht mehr geändert werden. (400 Bad Request)"
                 },
                 {
                     "name": "Steuersatz löschen",
                     "method": "DELETE",
-                    "path": "/api/taxes/{id}"
+                    "path": "/api/taxes/{id}",
+                    "description_de": "Steuersätze, die einer Rechnungs- oder Abo-Rechnungsposition zugeordnet sind, können nicht gelöscht werden. (400 Bad Request)"
                 }
             ]
         },
@@ -4332,7 +4447,7 @@
         "gutschriften": {
             "title": "Gutschriften",
             "source_url": "https://www.billomat.com/api/gutschriften/",
-            "content_sha256": "6a4b113a43be0000c9374d0a082f78436c93097c80517ce4ff2dd8b8e2886943",
+            "content_sha256": "0d345cc20418f50d30a55530bc79445c3807c168f293727f4d8282a30cae0f2a",
             "endpoints": [
                 {
                     "name": "Alle Gutschriften auflisten",
@@ -4575,6 +4690,7 @@
                     "name": "Gutschrift per E-Mail versenden",
                     "method": "POST",
                     "path": "/api/credit-notes/{id}/email",
+                    "description_de": "Ist zur Gutschrift eine E-Gutschrift gespeichert, wird anstatt des normalen PDFs, das ZUGFeRD-PDF angehängt, sonst das XML. Gespeichert ist sie, sobald sie einmal über /api/e-credit-note/{id}/xml bzw. /zugferd< abgerufen oder in Billomat erzeugt wurde. Weitere Dateianhänge bleiben erhalten.",
                     "fields": [
                         {
                             "name": "email_template_id",
@@ -4733,7 +4849,7 @@
         "gutschriften/positionen": {
             "title": "Positionen",
             "source_url": "https://www.billomat.com/api/gutschriften/positionen/",
-            "content_sha256": "7d20d90d36a65305278f97b9aa42e5e9aa3019dc707a56b6fa77afada4b9c131",
+            "content_sha256": "973a131c92980ab58e3fe131edde5898daa20266dcdff8e25e342a0ff7ed5be8",
             "endpoints": [
                 {
                     "name": "Alle Positionen einer Gutschrift auflisten",
@@ -4798,6 +4914,13 @@
                             "type": "FLOAT",
                             "description_de": "Steuerrate in Prozent",
                             "default": "Standard-Steuersatz",
+                            "required": false
+                        },
+                        {
+                            "name": "tax_id",
+                            "type": "INT",
+                            "description_de": "ID des Steuersatzes. Übernimmt Name und Rate des Steuersatzes und verknüpft die Position fest mit ihm; Steuerkategorie und Befreiungsgrund für die E-Gutschrift kommen dann aus diesem Steuersatz. Wird zusätzlich tax_rate mitgeschickt, muss er zur Rate des Steuersatzes passen (sonst 400 Bad Request). Ohne tax_id wird kein Steuersatz verknüpft; für E-Gutschriften mit 0-%-Positionen ist tax_id deshalb nötig. In der Ausgabe erscheint tax_id nur in API-Version 2 (/api/v2/…), ohne verknüpften Steuersatz der Steuersatz mit gleichem Namen und gleicher Rate.",
+                            "default": null,
                             "required": false
                         },
                         {
@@ -6927,7 +7050,7 @@
         "rechnungen": {
             "title": "Rechnungen",
             "source_url": "https://www.billomat.com/api/rechnungen/",
-            "content_sha256": "ef449a8464762ae7c5e0a67a924f02570bfc95b3b47eddf963de1cd111dcc7d4",
+            "content_sha256": "6c18ba6847dfa745648b291d61352257e9b1c06ee6fdd0a310e3f80f5af6ed75",
             "endpoints": [
                 {
                     "name": "Alle Rechnungen auflisten",
@@ -7062,14 +7185,14 @@
                         {
                             "name": "supply_date_start",
                             "type": "DATE",
-                            "description_de": "Beginn des Liefer-/Leistungsdatums",
+                            "description_de": "Beginn des Liefer-/Leistungsdatums, Format YYYY-MM-DD",
                             "default": null,
                             "required": false
                         },
                         {
                             "name": "supply_date_end",
                             "type": "DATE",
-                            "description_de": "Ende des Liefer-/Leistungsdatums",
+                            "description_de": "Ende des Liefer-/Leistungsdatums, Format YYYY-MM-DD. Nur zusammen mit supply_date_start verwenden und darf nicht größer sein.",
                             "default": null,
                             "required": false
                         },
@@ -7376,6 +7499,7 @@
                     "name": "Rechnung per Brief versenden",
                     "method": "POST",
                     "path": "/api/invoices/{id}/mail",
+                    "description_de": "Ist zur Rechnung eine E-Rechnung gespeichert, wird anstatt des normalen PDFs, das ZUGFeRD-PDF angehängt, sonst das XML. Gespeichert ist sie, sobald sie einmal über /api/e-credit-note/{id}/xml bzw. /zugferd< abgerufen oder in Billomat erzeugt wurde. Weitere Dateianhänge bleiben erhalten.",
                     "fields": [
                         {
                             "name": "color",
@@ -7420,7 +7544,7 @@
                 {
                     "name": "Rechnung an Inkassodienstleister übergeben",
                     "method": "PUT",
-                    "path": "/api/invoices/{invoiceId}&amp;amp;amp;gt;/encash"
+                    "path": "/api/invoices/{invoiceId}&amp;amp;amp;amp;gt;/encash"
                 }
             ]
         },
@@ -7483,7 +7607,7 @@
         "rechnungen/positionen": {
             "title": "Positionen",
             "source_url": "https://www.billomat.com/api/rechnungen/positionen/",
-            "content_sha256": "f4f54fcfddb40bf235fedc300d923f8d39f4eb3cc84bb9a01436312976a01fac",
+            "content_sha256": "7822ebc4f3fbd3e44e5b3ac903e1b0929c5e82e669e99efcfbaedf045facaf47",
             "endpoints": [
                 {
                     "name": "Alle Positionen einer Rechnung auflisten",
@@ -7548,6 +7672,13 @@
                             "type": "FLOAT",
                             "description_de": "Steuerrate in Prozent",
                             "default": "Standard-Steuersatz",
+                            "required": false
+                        },
+                        {
+                            "name": "tax_id",
+                            "type": "INT",
+                            "description_de": "ID des Steuersatzes. Übernimmt Name und Rate des Steuersatzes (überschreibt tax_name/tax_rate) und verknüpft die Position fest mit ihm; Steuerkategorie und Befreiungsgrund für die E-Rechnung kommen dann aus diesem Steuersatz. Wird zusätzlich tax_rate mitgeschickt, muss er zur Rate des Steuersatzes passen (sonst 400 Bad Request). In der Ausgabe erscheint tax_id nur in API-Version 2 (/api/v2/…)",
+                            "default": null,
                             "required": false
                         },
                         {

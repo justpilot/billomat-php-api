@@ -58,6 +58,8 @@ final class RequiredFields
         'supplier_property_id' => '1',
         'article_property_id' => '1',
         'incoming_property_id' => '1',
+        'element_id' => '1',
+        'url' => 'https://files.example.com/e-invoice_1.xml',
     ];
 
     /** @var array<class-string, array<string, string>> */

@@ -15,6 +15,7 @@ use Justpilot\Billomat\Api\CountryTaxesApi;
 use Justpilot\Billomat\Api\CreditNotesApi;
 use Justpilot\Billomat\Api\CurrenciesApi;
 use Justpilot\Billomat\Api\DeliveryNotesApi;
+use Justpilot\Billomat\Api\EInvoicesApi;
 use Justpilot\Billomat\Api\EmailTemplatesApi;
 use Justpilot\Billomat\Api\FreeTextsApi;
 use Justpilot\Billomat\Api\InboxDocumentsApi;
@@ -61,6 +62,11 @@ final class BillomatClient
     }
     public private(set) RecurringsApi $recurrings {
         get => $this->recurrings ??= new RecurringsApi($this->http);
+    }
+
+    // E-Rechnungen (XRechnung/ZUGFeRD) zu Rechnungen und Abo-Rechnungen prüfen und abrufen.
+    public private(set) EInvoicesApi $eInvoices {
+        get => $this->eInvoices ??= new EInvoicesApi($this->http);
     }
     public private(set) OffersApi $offers {
         get => $this->offers ??= new OffersApi($this->http);

@@ -124,32 +124,42 @@ final readonly class Recurring
          * Wird ein leerer Wert übergeben, wird die aktuelle Kunden-Adresse verwendet.
          */
         public ?string $address = null,
-        /** Liefer-/Leistungsdatum. */
+        /**
+         * Liefer-/Leistungsdatum.
+         *
+         * @deprecated für E-Rechnungen supplyDateStartFixed/supplyDateEndFixed oder supplyDateStartFormula/supplyDateEndFormula verwenden; einen Freitext übernimmt die E-Rechnung nicht (sie nutzt dann das Rechnungsdatum)
+         */
         public ?DateTimeImmutable $supplyDate = null,
-        /** Typ des Liefer-/Leistungsdatums. */
+        /**
+         * Typ des Liefer-/Leistungsdatums.
+         *
+         * @deprecated für E-Rechnungen supplyDateStartFixed/supplyDateEndFixed oder supplyDateStartFormula/supplyDateEndFormula verwenden; einen Freitext übernimmt die E-Rechnung nicht (sie nutzt dann das Rechnungsdatum)
+         */
         public ?SupplyDateType $supplyDateType = null,
         /**
-         * Fester Beginn des Liefer-/Leistungszeitraums.
+         * Fester Beginn des Liefer-/Leistungszeitraums (BT-73).
          *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
+         * Je Seite entweder festes Datum oder Formel (supply_date_start_formula).
          */
         public ?DateTimeImmutable $supplyDateStartFixed = null,
         /**
-         * Festes Ende des Liefer-/Leistungszeitraums.
+         * Festes Ende des Liefer-/Leistungszeitraums (BT-74).
          *
-         * Von Billomat geliefert und angenommen, aber nicht dokumentiert.
+         * Je Seite entweder festes Datum oder Formel (supply_date_end_formula).
          */
         public ?DateTimeImmutable $supplyDateEndFixed = null,
         /**
-         * Formel für den Beginn des Liefer-/Leistungszeitraums.
+         * Beginn des Liefer-/Leistungszeitraums als Formel mit Datums-Platzhaltern (max. 255 Zeichen, BT-73).
          *
-         * Von Billomat geliefert, aber nicht dokumentiert.
+         * Je Seite entweder festes Datum (supply_date_start_fixed) oder Formel; beides zugleich lehnt Billomat ab.
+         * Billomat prüft die Formel erst beim Erzeugen der Rechnung, nicht beim Speichern.
          */
         public ?string $supplyDateStartFormula = null,
         /**
-         * Formel für das Ende des Liefer-/Leistungszeitraums.
+         * Ende des Liefer-/Leistungszeitraums als Formel mit Datums-Platzhaltern (max. 255 Zeichen, BT-74).
          *
-         * Von Billomat geliefert, aber nicht dokumentiert.
+         * Je Seite entweder festes Datum (supply_date_end_fixed) oder Formel; beides zugleich lehnt Billomat ab.
+         * Billomat prüft die Formel erst beim Erzeugen der Rechnung, nicht beim Speichern.
          */
         public ?string $supplyDateEndFormula = null,
         /** Tage bis zur Fälligkeit der erzeugten Rechnungen. */

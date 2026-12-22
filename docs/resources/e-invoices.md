@@ -1,20 +1,25 @@
-<!-- Source: https://www.billomat.com/api/e-rechnungen/ -->
+<!-- Source: https://www.billomat.com/api/e-rechnungen/, https://www.billomat.com/billomat-api/e-gutschriften/ -->
 
 # E-invoices (E-Rechnungen)
 
-Validate and download the e-invoice (XRechnung/ZUGFeRD, EN 16931) that Billomat builds from an invoice. Billomat generates it from the invoice and its master data; there is no separate e-invoice object to create.
+Validate and download the e-invoice (XRechnung/ZUGFeRD, EN 16931) that Billomat builds from an invoice or a credit note. Billomat generates it from the invoice and its master data; there is no separate e-invoice object to create.
 
 Since its release on 3 December 2026 Billomat produces e-invoices in the formats XRechnung 3.0 (CII) and ZUGFeRD 2 (profile EN16931/XRECHNUNG). In Germany, companies with more than €800,000 turnover in the previous year have to issue e-invoices for B2B sales from 1 January 2027, all companies from 2028.
 
 ## Access
 
 ```php
-$billomat->eInvoices
+$billomat->eInvoices      // invoices and recurring invoices
+$billomat->eCreditNotes   // credit notes
 ```
 
-`Justpilot\Billomat\Api\EInvoicesApi`.
+`Justpilot\Billomat\Api\EInvoicesApi` and `Justpilot\Billomat\Api\ECreditNotesApi`.
+
+Billomat answers with 403 (`AuthenticationException`, "feature not allowed") if e-invoices aren't enabled for the account. Since 9 December 2026 there is a switch for them in the Billomat UI under *Mein Konto › Firma*.
 
 ## Endpoints
+
+### `$billomat->eInvoices`
 
 | Method | HTTP | Path |
 |---|---|---|
@@ -22,6 +27,14 @@ $billomat->eInvoices
 | `validateRecurring($recurringId)` | GET | `/e-invoice/{id}/validate-recurring` |
 | `xml($invoiceId)` | GET | `/e-invoice/{id}/xml` |
 | `zugferd($invoiceId)` | GET | `/e-invoice/{id}/zugferd` |
+
+### `$billomat->eCreditNotes`
+
+| Method | HTTP | Path |
+|---|---|---|
+| `validate($creditNoteId)` | GET | `/e-credit-note/{id}/validate` |
+| `xml($creditNoteId)` | GET | `/e-credit-note/{id}/xml` |
+| `zugferd($creditNoteId)` | GET | `/e-credit-note/{id}/zugferd` |
 
 ## Workflow
 
@@ -77,13 +90,26 @@ The download link of the e-invoice of a **completed** invoice: `xml()` for the C
 
 `zugferd()` needs an invoice template that produces PDF/A; otherwise Billomat answers with 400 ("ZUGFeRD PDF requires PDF/A format").
 
+### Credit notes
+
+`$billomat->eCreditNotes` has the same `validate()`, `xml()` and `zugferd()` with the ID of the [credit note](credit-notes.md): `validate()` works on drafts, the other two need a completed credit note, and `zugferd()` needs a credit note template that produces PDF/A.
+
+```php
+$billomat->eCreditNotes->validate($creditNote->id);
+$billomat->creditNotes->complete($creditNote->id);
+
+$xml = $billomat->eCreditNotes->xml($creditNote->id);
+```
+
+Billomat creates the document on the first call and stores it, so it doesn't change afterwards. Once it is stored, `$billomat->creditNotes->email()` attaches the ZUGFeRD PDF instead of the normal PDF, or the XML if there is no ZUGFeRD PDF.
+
 ## Read model: `EInvoiceDocument`
 
 `final readonly`.
 
 | Property | Billomat field | Type | Notes |
 |---|---|---|---|
-| `elementId` | `element_id` | `int` | ID of the invoice |
+| `elementId` | `element_id` | `int` | ID of the invoice or credit note |
 | `type` | `type` | `?EInvoiceType` | `E_INVOICE` (`e-invoice`, XML) or `ZUGFERD` (`zugferd`); `null` for a value the SDK doesn't know |
 | `filename` | `filename` | `string` | File name Billomat suggests, e.g. `Rechnung RE00694.xml` |
 | `url` | `url` | `string` | Signed link to Billomat's file storage |
@@ -124,7 +150,7 @@ From Billomat's e-invoice guide:
 
 - **Tax rates:** every tax rate an invoice uses needs a `vatCategoryCode`; every category except `S` and `Z` also needs `vatExemptionReasonText`. Without a category Billomat can't create the e-invoice.
 - **Items:** send `taxId` on every item, so the category and exemption reason come from the tax rate.
-- **Delivery/service date:** always required; use `supplyDateStart` (and `supplyDateEnd` for a period). New invoices no longer accept a free-text date.
+- **Delivery/service date:** always required; use `supplyDateStart` (and `supplyDateEnd` for a period). Don't rely on a free-text date: Billomat only takes it over if the text is a valid date or period (since 9 December 2026).
 - **Delivery address:** required for intra-community supplies (with country), otherwise only if it differs from the invoice address; it needs `city`, `zip` and `countryCode`.
 - **Units:** set `uneceCode` on your own units (e.g. "licence"); known units are mapped automatically, all others go out as `C62` (piece).
 - **Payment:** an e-invoice carries exactly one payment means. Billomat picks direct debit if it is selected and mandate reference, creditor ID and the client's IBAN are set; otherwise bank transfer if selected; otherwise the first selected payment type. The PDF still shows all of them. If direct debit is the only payment type and data is missing, there is no e-invoice.
@@ -137,6 +163,7 @@ Billomat's API documentation only shows XML. These are the JSON bodies the SDK s
 
 ::: code-group
 <<< @/../tests/Fixtures/Contract/e-invoices/get.json [GET /e-invoice/{id}/xml (response)]
+<<< @/../tests/Fixtures/Contract/e-credit-notes/get.json [GET /e-credit-note/{id}/xml (response)]
 :::
 <!-- json-examples:end -->
 
@@ -145,5 +172,5 @@ Billomat's API documentation only shows XML. These are the JSON bodies the SDK s
 - **E-invoice only after `complete()`.** `validate()` works on drafts; `xml()` and `zugferd()` only on completed invoices. Changes after `complete()` aren't possible, so validate first.
 - **Recurring invoices** attach the e-invoice when their `action` is `RecurringAction::EMAIL_XML` or `EMAIL_ZUGFERD` (see [recurring invoices](recurrings.md#enums)). A free-text supply date can't go into the e-invoice; switch to fixed dates or formulas.
 - **Correction invoices** are e-invoices of type 384 with positive amounts and a negative quantity; Billomat only creates them for corrections of e-invoices.
-- **Credit notes** are available as e-invoices since the same release, but Billomat hasn't documented anything for them in the API yet.
+- **Credit notes** have their own endpoints: `$billomat->eCreditNotes`, not `eInvoices` with a credit note ID.
 - **The sandbox may lack a PDF/A template**, so `zugferd()` fails there with 400 while `xml()` works.

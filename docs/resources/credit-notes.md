@@ -14,6 +14,8 @@ $billomat->creditNotes->tags      // tags
 $billomat->creditNotes->payments  // payouts to the client
 ```
 
+E-credit notes (XRechnung/ZUGFeRD) are validated and downloaded through [`$billomat->eCreditNotes`](e-invoices.md#credit-notes).
+
 ## Model
 
 A credit note is a correction or refund to the client. It can stand on its own or be linked to an original invoice via `invoiceId` (corrective credit note). The lifecycle is status-driven:

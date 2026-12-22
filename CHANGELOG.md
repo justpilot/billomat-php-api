@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [3.4.2] - 2026-12-22
+
 ### Security
 - **`symfony/http-client` mindestens 8.1.15 bzw. 8.2.2** (`~8.1.15 || ^8.2.2`). Die Versionen beheben 15 Advisories. Für das SDK relevant ist CVE-2026-134792: In HTTP-Workern unter der CLI-SAPI (RoadRunner, php-pm) konnte der `Proxy`-Header einer eingehenden Anfrage den Proxy der ausgehenden Anfragen bestimmen; bei den `https://`-URLs von Billomat erfuhr dieser Proxy Host und Port. Wer nur `NativeHttpClient` mit einem Proxy samt Zugangsdaten nutzt, ist außerdem von CVE-2026-149634 betroffen. Die übrigen Advisories betreffen Clients und Fälle, die das SDK nicht nutzt; die Untergrenze verhindert, dass Projekte eine betroffene Version installieren.
 

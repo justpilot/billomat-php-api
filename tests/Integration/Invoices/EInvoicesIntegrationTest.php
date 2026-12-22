@@ -6,6 +6,8 @@ namespace Justpilot\Billomat\Tests\Integration\Invoices;
 
 use DateTimeImmutable;
 use Justpilot\Billomat\Api\ClientCreateOptions;
+use Justpilot\Billomat\Api\CreditNoteCreateOptions;
+use Justpilot\Billomat\Api\CreditNoteItemCreateOptions;
 use Justpilot\Billomat\Api\InvoiceCreateOptions;
 use Justpilot\Billomat\Api\InvoiceItemCreateOptions;
 use Justpilot\Billomat\Api\RecurringCreateOptions;
@@ -75,6 +77,46 @@ final class EInvoicesIntegrationTest extends AbstractBillomatIntegrationTestCase
         } finally {
             if (null !== $invoiceId) {
                 $billomat->invoices->delete($invoiceId);
+            }
+            $billomat->clients->delete($clientId);
+        }
+    }
+
+    #[Test]
+    #[Group('integration')]
+    public function itValidatesCompletesAndFetchesTheXmlOfACreditNote(): void
+    {
+        $billomat = $this->createBillomatClientOrSkip();
+        $tax = $this->standardTax($billomat);
+        $clientId = $this->createClient($billomat);
+        $creditNoteId = null;
+
+        try {
+            $creditNoteId = $billomat->creditNotes->create(new CreditNoteCreateOptions(
+                clientId: $clientId,
+                title: 'E-Gutschrift Integrationstest',
+                items: [new CreditNoteItemCreateOptions(quantity: 1.0, unitPrice: Money::of('50'), unit: 'Stunde', title: 'Beratung', taxId: $tax->id)],
+            ))->id;
+
+            $billomat->eCreditNotes->validate($creditNoteId);
+
+            try {
+                (void) $billomat->eCreditNotes->xml($creditNoteId);
+                self::fail('XML eines Entwurfs sollte Billomat ablehnen');
+            } catch (ValidationException $e) {
+                self::assertStringContainsString('must be completed', $e->getMessage());
+            }
+
+            $billomat->creditNotes->complete($creditNoteId);
+
+            $xml = $billomat->eCreditNotes->xml($creditNoteId);
+            self::assertSame($creditNoteId, $xml->elementId);
+            self::assertSame(EInvoiceType::E_INVOICE, $xml->type);
+            self::assertStringEndsWith('.xml', $xml->filename);
+            self::assertStringStartsWith('https://', $xml->url);
+        } finally {
+            if (null !== $creditNoteId) {
+                $billomat->creditNotes->delete($creditNoteId);
             }
             $billomat->clients->delete($clientId);
         }

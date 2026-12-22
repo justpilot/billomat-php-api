@@ -9,13 +9,14 @@ use Justpilot\Billomat\Internal\ScalarCaster;
 use Justpilot\Billomat\Model\Enum\EInvoiceType;
 
 /**
- * Download-Link einer E-Rechnung: GET /e-invoice/{id}/xml und GET /e-invoice/{id}/zugferd.
+ * Download-Link einer E-Rechnung oder E-Gutschrift: GET /e-invoice/{id}/xml und /zugferd sowie
+ * GET /e-credit-note/{id}/xml und /zugferd.
  *
  * Billomat liefert die Datei nicht selbst, sondern einen signierten Link auf seinen Dateispeicher. Der Link
  * braucht keinen API-Key und läuft nach 20 Minuten ab (in der Sandbox geprüft, Dezember 2026); danach die
  * Methode erneut aufrufen.
  *
- * Erwartete Struktur (Wrapper "e-invoice" schon entfernt):
+ * Erwartete Struktur (Wrapper "e-invoice" bzw. "e-credit-note" schon entfernt):
  *
  * [
  *   "element_id" => 27400569,
@@ -29,7 +30,7 @@ final readonly class EInvoiceDocument
     private const array FIELDS = ['element_id', 'type', 'filename', 'url'];
 
     /**
-     * @param int                  $elementId ID der Rechnung (Billomat-Feld `element_id`)
+     * @param int                  $elementId ID der Rechnung oder Gutschrift (Billomat-Feld `element_id`)
      * @param EInvoiceType|null    $type      Format; null bei einem Wert, den das SDK nicht kennt
      * @param string               $filename  Dateiname, unter dem Billomat die Datei anbietet
      * @param string               $url       signierter Download-Link, 20 Minuten gültig

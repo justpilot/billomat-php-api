@@ -26,6 +26,7 @@ Legende: ✓ vorhanden · ✗ fehlt · — nicht erwartet
 | `benutzer` | Benutzer | ✓ | ✓ | — | — | ✓ | Read-only; Billomat exponiert kein POST/PUT/DELETE für /users — Benutzerverwaltung ist UI-only. |
 | `benutzerdefinierte-attribute-filtern` | Benutzerdefinierte Attribute filtern | — | — | — | — | — | Konzept-Doku, kein Api erwartet. |
 | `briefe` | Briefe | ✓ | ✓ | ✓ | ✓ | ✓ |  |
+| `e-gutschriften` | E-Gutschriften | ✓ | ✓ | — | — | ✓ | Wie e-rechnungen; Billomat führt die Seite unter /billomat-api/ statt /api/. |
 | `e-rechnungen` | E-Rechnungen | ✓ | ✓ | — | — | ✓ | validate()/validateRecurring() liefern nichts (Befunde als ValidationException); xml()/zugferd() einen signierten Download-Link. |
 | `eingangsrechnungen` | Eingangsrechnungen | ✓ | ✓ | ✓ | ✓ | ✓ |  |
 | `eingangsrechnungen/attribute` | Attribute | ✓ | — | — | — | ✓ |  |

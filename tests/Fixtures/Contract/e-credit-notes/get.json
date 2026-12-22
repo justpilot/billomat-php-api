@@ -1,0 +1,8 @@
+{
+    "e-credit-note": {
+        "element_id": "1794656",
+        "type": "e-invoice",
+        "filename": "Gutschrift GS2.xml",
+        "url": "https://billomat-live-customer-data.s3.eu-central-1.amazonaws.com/100000/e-documents/credit-notes/e-credit-note_1794656.xml?response-content-disposition=filename%3DGutschrift%2BGS2.xml&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=ANONYMIZED%2F20261222%2Feu-central-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T172653Z&X-Amz-SignedHeaders=host&X-Amz-Expires=1200&X-Amz-Signature=0000000000000000000000000000000000000000000000000000000000000000"
+    }
+}

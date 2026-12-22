@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-22
+
 ### Added
 - **E-credit notes:** `$billomat->eCreditNotes` (`ECreditNotesApi`) for Billomat's `/e-credit-note` endpoints: `validate()` (findings as `ValidationException`), `xml()` and `zugferd()` (read model `EInvoiceDocument` with a signed download link, valid for 20 minutes). See [E-invoices](docs/resources/e-invoices.md#credit-notes). `validate()` and `xml()` were checked in the sandbox; `zugferd()` answers there with 400 because the account has no PDF/A template.
 - **Spec:** `docs/spec/billomat.json` includes the page *E-Gutschriften*, which Billomat publishes under `/billomat-api/` instead of `/api/`. `composer extract:spec` reads both folders and fails if the mirror lacks a documentation page it links to.

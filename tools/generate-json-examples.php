@@ -303,7 +303,7 @@ const PAGES = [
     'letters' => ['letters.create', 'letters/get', 'letters/list'],
     'reminders' => ['reminders.create', 'reminder-items.create', 'reminders/get', 'reminders/list'],
     'recurrings' => ['recurrings.create', 'recurrings/get', 'recurrings/list'],
-    'e-invoices' => ['e-invoices/get'],
+    'e-invoices' => ['e-invoices/get', 'e-credit-notes/get'],
     'incomings' => ['incomings.create', 'incoming-items.create', 'incomings/get', 'incomings/list'],
     'inbox-documents' => ['inbox-documents.create', 'inbox-documents/get', 'inbox-documents/list'],
     'taxes' => ['taxes.create', 'taxes/get', 'taxes/list'],
@@ -396,6 +396,7 @@ function section(array $requestLabels, array $tabs): ?string
             'list' === $kind => "GET /{$resource}",
             'settings' === $resource => "GET /{$resource}",
             'e-invoices' === $resource => 'GET /e-invoice/{id}/xml',
+            'e-credit-notes' === $resource => 'GET /e-credit-note/{id}/xml',
             default => "GET /{$resource}/{id}",
         };
         $lines[] = "<<< @/../tests/Fixtures/Contract/{$resource}/{$kind}.json [{$label} (response)]";

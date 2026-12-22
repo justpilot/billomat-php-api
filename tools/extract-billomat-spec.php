@@ -22,7 +22,8 @@ declare(strict_types=1);
  * spiegelt nur Cache-Neuaufbauten.
  *
  * Ablauf bei Verdacht auf Doku-Änderungen:
- *   1. Spiegel neu laden (billomat_fetcher/fetch.sh)
+ *   1. Spiegel neu laden (billomat_fetcher/fetch.sh); er braucht /api/ und den Nachbarordner
+ *      /billomat-api/ (E-Gutschriften). Fehlt eine verlinkte Seite, bricht das Skript ab.
  *   2. composer extract:spec:check -- <spiegel>   → Exit 0: nichts geändert
  *   3. sonst composer extract:spec -- <spiegel>, Diff von docs/spec/billomat.json
  *      prüfen, danach composer generate und composer audit:spec
@@ -42,6 +43,13 @@ use RuntimeException;
 require __DIR__ . '/../vendor/autoload.php';
 
 const BASE_PUBLIC_URL = 'https://www.billomat.com/api/';
+
+/*
+ * Einzelne Seiten (E-Gutschriften) liegen unter /billomat-api/ statt /api/. Im Spiegel ist das der
+ * Nachbarordner des übergebenen Pfads; die Slugs teilen sich einen Namensraum mit /api/.
+ */
+const EXTRA_PUBLIC_URL = 'https://www.billomat.com/billomat-api/';
+const EXTRA_DIR = 'billomat-api';
 const OUTPUT_PATH = __DIR__ . '/../docs/spec/billomat.json';
 
 main($argv);
@@ -64,8 +72,26 @@ function main(array $argv): void
         exit(1);
     }
 
-    $resources = collectResources($root);
+    $resources = collectResources($root, BASE_PUBLIC_URL);
+    $extraRoot = dirname($root) . '/' . EXTRA_DIR;
+    if (is_dir($extraRoot)) {
+        $extra = collectResources($extraRoot, EXTRA_PUBLIC_URL);
+        $duplicates = array_keys(array_intersect_key($extra, $resources));
+        if ($duplicates !== []) {
+            throw new RuntimeException('Slug doppelt unter /api/ und /billomat-api/: ' . implode(', ', $duplicates));
+        }
+        $resources += $extra;
+    }
     ksort($resources, SORT_STRING);
+
+    $missing = findUnmirroredPages([$root, $extraRoot], $resources);
+    if ($missing !== []) {
+        fwrite(STDERR, "Der Spiegel ist unvollständig, diese verlinkten Doku-Seiten fehlen:\n");
+        foreach ($missing as $url) {
+            fwrite(STDERR, "  {$url}\n");
+        }
+        exit(1);
+    }
 
     $payload = [
         'schema_version' => 1,
@@ -91,7 +117,7 @@ function main(array $argv): void
 /**
  * @return array<string, array<string, mixed>>
  */
-function collectResources(string $root): array
+function collectResources(string $root, string $baseUrl): array
 {
     $rii = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
@@ -109,16 +135,50 @@ function collectResources(string $root): array
             continue; // /api/index.html ist nur die Übersicht
         }
 
-        $resources[$relativeDir] = parseResourceFile($absolute, $relativeDir);
+        $resources[$relativeDir] = parseResourceFile($absolute, $relativeDir, $baseUrl);
     }
 
     return $resources;
 }
 
 /**
+ * Doku-Seiten, auf die der Spiegel verlinkt, die er aber nicht enthält. wget schreibt Links auf geladene
+ * Seiten relativ um (--convert-links); absolut bleiben nur Links auf Seiten, die fehlen. Ohne diese
+ * Prüfung bliebe eine neue Seite außerhalb der geladenen Ordner unbemerkt.
+ *
+ * @param list<string>                        $roots
+ * @param array<string, array<string, mixed>> $resources
+ *
+ * @return list<string>
+ */
+function findUnmirroredPages(array $roots, array $resources): array
+{
+    $missing = [];
+    foreach (array_filter($roots, is_dir(...)) as $root) {
+        $rii = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+        foreach ($rii as $file) {
+            if (!$file->isFile() || $file->getFilename() !== 'index.html') {
+                continue;
+            }
+            $html = (string) file_get_contents($file->getPathname());
+            preg_match_all('~href=["\'](https?://www\.billomat\.com/(?:api|billomat-api)/([^"\'?#]+?)/?)(?:[?#][^"\']*)?["\']~', $html, $links, PREG_SET_ORDER);
+            foreach ($links as [, $url, $slug]) {
+                // Dateien (Bilder, Feeds) sind keine Doku-Seiten.
+                if (!isset($resources[$slug]) && !str_contains($slug, '.') && !str_ends_with($slug, '/feed')) {
+                    $missing[$slug] = $url;
+                }
+            }
+        }
+    }
+    ksort($missing, SORT_STRING);
+
+    return array_values($missing);
+}
+
+/**
  * @return array<string, mixed>
  */
-function parseResourceFile(string $path, string $relativeDir): array
+function parseResourceFile(string $path, string $relativeDir, string $baseUrl): array
 {
     $html = file_get_contents($path);
     if ($html === false) {
@@ -140,7 +200,7 @@ function parseResourceFile(string $path, string $relativeDir): array
 
     $resource = [
         'title' => $title,
-        'source_url' => BASE_PUBLIC_URL . $relativeDir . '/',
+        'source_url' => $baseUrl . $relativeDir . '/',
         'content_sha256' => contentHash($xpath),
         'endpoints' => $endpoints,
     ];

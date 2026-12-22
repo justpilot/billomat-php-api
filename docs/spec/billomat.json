@@ -2250,6 +2250,66 @@
                 }
             ]
         },
+        "e-gutschriften": {
+            "title": "E-Gutschriften",
+            "source_url": "https://www.billomat.com/billomat-api/e-gutschriften/",
+            "content_sha256": "19312638d01b83e58257868eb2c7b9cf8488c76d7d26f5211e1fcc3b081abf5e",
+            "endpoints": [
+                {
+                    "name": "Gutschrift validieren",
+                    "method": "GET",
+                    "path": "/api/e-credit-note/{id}/validate",
+                    "description_de": "Prüft, ob aus der Gutschrift eine gültige E-Gutschrift erzeugt werden kann. Die Gutschrift wird dabei nur zur Prüfung an den E-Rechnungs-Dienst übergeben: Es wird kein Dokument erzeugt, gespeichert oder zurückgegeben."
+                },
+                {
+                    "name": "E-Gutschrift (XML) einer Gutschrift aufrufen",
+                    "method": "GET",
+                    "path": "/api/e-credit-note/{id}/xml",
+                    "description_de": "Gibt das CII-XML einer Gutschrift zurück. Die Gutschrift muss abgeschlossen sein, ihr Status darf also nicht DRAFT sein.",
+                    "fields": [
+                        {
+                            "name": "element_id",
+                            "type": "INT",
+                            "description_de": "ID der Gutchrift",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "type",
+                            "type": "ALNUM („e-invoice“, „zugferd“)",
+                            "description_de": "Format des Dokuments",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "filename",
+                            "type": "ALNUM",
+                            "description_de": "Dateiname, unter dem das Dokument angeboten wird",
+                            "default": null,
+                            "required": false
+                        },
+                        {
+                            "name": "url",
+                            "type": "ALNUM",
+                            "description_de": "Download-Link des Dokuments",
+                            "default": null,
+                            "required": false
+                        }
+                    ]
+                },
+                {
+                    "name": "ZUGFeRD-PDF einer Gutschrift aufrufen",
+                    "method": "GET",
+                    "path": "/api/e-credit-note/{id}/zugferd",
+                    "description_de": "Gibt das ZUGFeRD-PDF einer Gutschrift zurück, also das PDF der Gutschrift mit eingebettetem CII-XML. Die Gutschrift muss abgeschlossen sein, ihr Status darf also nicht DRAFT sein."
+                },
+                {
+                    "name": "Statuscodes",
+                    "method": null,
+                    "path": null
+                }
+            ]
+        },
         "e-rechnungen": {
             "title": "E-Rechnungen",
             "source_url": "https://www.billomat.com/api/e-rechnungen/",

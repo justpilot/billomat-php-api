@@ -146,6 +146,8 @@ $mapping = [
 
     'e-rechnungen' => ['api' => 'EInvoicesApi', 'model' => 'EInvoiceDocument', 'docFile' => 'e-invoices.md',
         'note' => 'validate()/validateRecurring() liefern nichts (Befunde als ValidationException); xml()/zugferd() einen signierten Download-Link.'],
+    'e-gutschriften' => ['api' => 'ECreditNotesApi', 'model' => 'EInvoiceDocument', 'docFile' => 'e-invoices.md',
+        'note' => 'Wie e-rechnungen; Billomat führt die Seite unter /billomat-api/ statt /api/.'],
     'lieferadressen' => ['api' => 'ClientDeliveryAddressesApi', 'model' => 'ClientDeliveryAddress',
         'createOptions' => 'ClientDeliveryAddressCreateOptions', 'updateOptions' => 'ClientDeliveryAddressUpdateOptions',
         'docFile' => 'client-delivery-addresses.md'],

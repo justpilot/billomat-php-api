@@ -16,8 +16,7 @@ final class PdfTypeTest extends TestCase
     public function itExposesExpectedLowercaseApiValues(): void
     {
         // Billomat erwartet hier kleinbuchstaben: ?type=signed
-        self::assertSame('signed', PdfType::SIGNED->value);
-        self::assertSame('print', PdfType::PRINT->value);
+        self::assertSame(['signed', 'print'], array_column(PdfType::cases(), 'value'));
     }
 
     #[Test]

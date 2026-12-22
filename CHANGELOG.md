@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Security
+- **`symfony/http-client` `~8.1.15 || ^8.2.2`** (dev dependency and suggested PSR-18 client). 8.1.15 and 8.2.2 fix ten advisories, among them CVE-2026-151740 (`GuzzleHttpHandler` sends default credentials to other origins on long redirect chains), CVE-2026-151737 (request smuggling when `Psr18Client` forwards a downloaded response as body) and CVE-2026-149634 (`NativeHttpClient` can send proxy credentials to HTTPS servers). The SDK sends only JSON strings as body and uses neither handler. The constraint doesn't reach projects that use the SDK: run `composer update symfony/http-client` there.
+- Dev dependencies: `symfony/dom-crawler` 8.2.2 (CVE-2026-151724) and `colinodell/json5` 3.1.1 (GHSA-3xg7-cw94-2qmp).
+
 ## [4.1.0] - 2026-12-09
 
 ### Added

@@ -15,8 +15,7 @@ final class TemplateEngineTest extends TestCase
     #[Test]
     public function itExposesItsCases(): void
     {
-        self::assertSame('DEFAULT', TemplateEngine::DEFAULT->value);
-        self::assertSame('OWN', TemplateEngine::OWN->value);
+        self::assertSame(['DEFAULT', 'OWN'], array_column(TemplateEngine::cases(), 'value'));
     }
 
     #[Test]

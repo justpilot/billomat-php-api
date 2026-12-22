@@ -15,8 +15,7 @@ final class ItemTypeTest extends TestCase
     #[Test]
     public function itExposesExpectedCasesAndApiValues(): void
     {
-        self::assertSame('PRODUCT', ItemType::PRODUCT->value);
-        self::assertSame('SERVICE', ItemType::SERVICE->value);
+        self::assertSame(['PRODUCT', 'SERVICE'], array_column(ItemType::cases(), 'value'));
     }
 
     #[Test]

@@ -44,6 +44,22 @@ updates:
       - dependencies
       - github-actions
 
+  # Doku-Website (VitePress)
+  - package-ecosystem: npm
+    directory: "/docs"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    target-branch: main
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "chore(docs)"
+      include: scope
+    labels:
+      - dependencies
+
   # 3.x bekommt bis 2027-05-31 Sicherheitsfixes.
   - package-ecosystem: composer
     directory: "/"
